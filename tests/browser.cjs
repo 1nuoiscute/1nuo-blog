@@ -190,6 +190,57 @@ async function checkMobileArticleToc(context, errors) {
   } finally { await page.close(); }
 }
 
+async function checkDesktopSearchKeyboard(context, errors) {
+  const page = await context.newPage();
+  page.on('pageerror', e => errors.push(e.message));
+  try {
+    await page.setViewportSize({ width:1440, height:850 });
+    await page.goto(base + '/');
+    const trigger = page.getByRole('button', { name:'搜索', exact:true });
+    const dialog = page.getByRole('dialog', { name:'搜索' });
+    const input = dialog.locator('input');
+    const close = dialog.locator('.search-close-button');
+    const result = dialog.locator('a[href*="site-update-2026-05-21"]');
+    const hasFocus = locator => locator.evaluate(el => el === document.activeElement);
+    await page.locator('#blog-info .nav-site-title').focus();
+    await page.keyboard.press('Tab');
+    check(await hasFocus(trigger), 'Tab reaches the desktop search button from the site title');
+    await page.keyboard.press('Enter');
+    await dialog.waitFor();
+    await page.waitForFunction(() => document.activeElement === document.querySelector('.local-search-input input'));
+    await input.fill('浅粉主题上线');
+    await result.waitFor();
+    await page.keyboard.press('Shift+Tab');
+    check(await hasFocus(close), 'Shift+Tab moves from the search input to its close button');
+    await page.keyboard.press('Shift+Tab');
+    check(await hasFocus(result), 'Shift+Tab from close wraps to the Chinese search result');
+    await page.keyboard.press('Tab');
+    check(await hasFocus(close), 'Tab from the last search result wraps within the dialog');
+    await page.keyboard.press('Escape');
+    check(await hasFocus(trigger), 'Escape restores focus to the search button');
+
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.activeElement === document.querySelector('.local-search-input input'));
+    await result.waitFor();
+    await page.keyboard.press('Tab');
+    check(await hasFocus(result), 'Tab reaches the public article for the existing Chinese query');
+    await page.keyboard.press('Enter');
+    await page.waitForURL(url => url.pathname === mayUpdate);
+    await page.waitForFunction(() => document.activeElement.matches('h1.post-title, #article-container'));
+    check(await page.locator('#article-container').isVisible(), 'Enter opens the article and gives it focus');
+    await page.goBack();
+    await page.waitForURL(base + '/');
+    await page.waitForFunction(() => document.activeElement.matches('#search-button > .search'));
+    check(await hasFocus(trigger), 'Back returns focus to the homepage search button');
+    await page.keyboard.press('Enter');
+    await result.waitFor();
+    await page.keyboard.press('Shift+Tab');
+    await page.keyboard.press('Enter');
+    check(await hasFocus(trigger), 'the keyboard-operated close button restores trigger focus');
+    await dialog.waitFor({ state:'hidden' });
+  } finally { await page.close(); }
+}
+
 async function main() {
   const browser = await chromium.launch({ ...(process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {}), headless: true });
   try {
@@ -227,6 +278,7 @@ async function main() {
     page.on('pageerror', e => errors.push(e.message));
     await checkArchiveNavigation(context, errors);
     await checkMobileArticleToc(context, errors);
+    await checkDesktopSearchKeyboard(context, errors);
     async function go(path) { await page.goto(base + path, { waitUntil: 'domcontentloaded' }); }
     await go('/notes/');
     await page.locator('.nuo-content-tools').waitFor();

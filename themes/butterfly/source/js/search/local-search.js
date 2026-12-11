@@ -478,13 +478,17 @@ window.addEventListener('load', () => {
   }
 
   const $searchMask = document.getElementById('search-mask')
-  const $searchDialog = document.querySelector('#local-search .search-dialog')
+  const $searchDialog = document.getElementById('local-search-dialog')
+  const $searchClose = $searchDialog.querySelector('.search-close-button')
+  const searchTrigger = () => document.querySelector('#search-button > .search')
   const $loadDataItem = document.getElementById('loading-database')
   const $loadSpinner = $loadDataItem.querySelector('i')
   const $loadStatus = document.getElementById('search-load-status')
   const $loadRetry = document.getElementById('search-load-retry')
   const loadingText = $loadStatus.textContent
   let searchOpen = false
+  let searchOrigin
+  let searchReturnURL
   let loadingDatabase = false
 
   const loadDatabase = async () => {
@@ -514,40 +518,73 @@ window.addEventListener('load', () => {
     }
   }
 
+  const handleSearchKeys = event => {
+    if (event.isComposing) return
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      closeSearch()
+    } else if (event.key === 'Tab') {
+      const controls = Array.from($searchDialog.querySelectorAll('button:not([disabled]), input:not([disabled]), a[href]'))
+        .filter(el => el.getClientRects().length && getComputedStyle(el).visibility === 'visible')
+      const first = controls[0]
+      const last = controls[controls.length - 1]
+      const active = document.activeElement
+      if (!$searchDialog.contains(active) || active === (event.shiftKey ? first : last)) {
+        event.preventDefault()
+        const next = event.shiftKey ? last : first
+        next?.focus()
+      }
+    }
+  }
+
   const openSearch = () => {
+    if (searchOpen) return
     searchOpen = true
+    searchOrigin = location.href
+    $searchMask.onanimationend = $searchDialog.onanimationend = null
     btf.overflowPaddingR.add()
     btf.animateIn($searchMask, 'to_show 0.5s')
     btf.animateIn($searchDialog, 'titleScale 0.5s')
-    if (localSearch.isfetched) input.focus()
-    else loadDatabase()
-    // shortcut: ESC
-    document.addEventListener('keydown', function f (event) {
-      if (event.code === 'Escape') {
-        closeSearch()
-        document.removeEventListener('keydown', f)
-      }
-    })
+    if (localSearch.isfetched) {
+      input.focus()
+    } else {
+      $searchClose.focus()
+      loadDatabase()
+    }
 
     fixSafariHeight()
+    document.addEventListener('keydown', handleSearchKeys)
     window.addEventListener('resize', fixSafariHeight)
   }
 
-  const closeSearch = () => {
+  const hideSearchElement = (element, animation) => {
+    element.onanimationend = event => {
+      if (event.target !== element) return
+      element.style.display = ''
+      element.style.animation = ''
+      element.onanimationend = null
+    }
+    element.style.animation = animation
+  }
+
+  const closeSearch = (restoreFocus = true) => {
+    if (!searchOpen) return
     searchOpen = false
-    btf.overflowPaddingR.remove()
-    btf.animateOut($searchDialog, 'search_close .5s')
-    btf.animateOut($searchMask, 'to_hide 0.5s')
+    document.removeEventListener('keydown', handleSearchKeys)
     window.removeEventListener('resize', fixSafariHeight)
+    btf.overflowPaddingR.remove()
+    hideSearchElement($searchDialog, 'search_close .5s')
+    hideSearchElement($searchMask, 'to_hide 0.5s')
+    if (restoreFocus) searchTrigger()?.focus({ preventScroll: true })
   }
 
   const searchClickFn = () => {
-    btf.addEventListenerPjax(document.querySelector('#search-button > .search'), 'click', openSearch)
+    btf.addEventListenerPjax(searchTrigger(), 'click', openSearch)
   }
 
   const searchFnOnce = () => {
-    document.querySelector('#local-search .search-close-button').addEventListener('click', closeSearch)
-    $searchMask.addEventListener('click', closeSearch)
+    $searchClose.addEventListener('click', () => closeSearch())
+    $searchMask.addEventListener('click', () => closeSearch())
     input.addEventListener('input', inputEventFunction)
     $loadRetry.addEventListener('click', loadDatabase)
     if (GLOBAL_CONFIG.localSearch.preload) {
@@ -578,8 +615,22 @@ window.addEventListener('load', () => {
   searchFnOnce()
 
   // pjax
+  window.addEventListener('pjax:success', event => {
+    if (searchOpen) {
+      searchReturnURL = searchOrigin
+      closeSearch(false)
+      const title = document.querySelector('h1.post-title, #article-container')
+      if (title) {
+        if (!title.hasAttribute('tabindex')) title.tabIndex = -1
+        title.focus({ preventScroll: true })
+      }
+    } else if (event.backward && location.href === searchReturnURL) {
+      searchTrigger()?.focus({ preventScroll: true })
+      searchReturnURL = null
+    }
+  })
+
   window.addEventListener('pjax:complete', () => {
-    !btf.isHidden($searchMask) && closeSearch()
     localSearch.highlightSearchWords(document.getElementById('article-container'))
     searchClickFn()
   })

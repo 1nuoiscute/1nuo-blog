@@ -15,9 +15,14 @@ nav#nav
   #menus
     if theme.search.use
       #search-button
-        span.site-page.social-icon.search
-          i.fas.fa-search.fa-fw
-          span= ' ' + _p('search.title')
+        if theme.search.use === 'local_search'
+          button.site-page.social-icon.search(type='button' aria-label=_p('search.title') aria-haspopup='dialog' aria-controls='local-search-dialog')
+            i.fas.fa-search.fa-fw(aria-hidden='true')
+            span= ' ' + _p('search.title')
+        else
+          span.site-page.social-icon.search
+            i.fas.fa-search.fa-fw
+            span= ' ' + _p('search.title')
     if theme.menu
       != partial('includes/header/menu_item', { desktopMenu: true }, { cache: 'header-menu-desktop' })
 
