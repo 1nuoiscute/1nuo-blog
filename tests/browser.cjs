@@ -241,6 +241,59 @@ async function checkDesktopSearchKeyboard(context, errors) {
   } finally { await page.close(); }
 }
 
+async function checkCompactDrawer(context, errors) {
+  const page = await context.newPage();
+  page.on('pageerror', e => errors.push(e.message));
+  try {
+    for (const width of [360, 390]) {
+      await page.setViewportSize({ width, height:780 });
+      await page.goto(base + '/');
+      await page.locator('#nav.show').waitFor();
+      const toggle = page.getByRole('button', { name:'导航菜单' });
+      const drawer = page.locator('#sidebar-menus');
+      const archive = drawer.locator('a[href="/archives/"]');
+      const mask = page.locator('#menu-mask');
+      const hasFocus = locator => locator.evaluate(el => document.activeElement === el);
+
+      await page.locator('#search-button > .search').focus();
+      await page.keyboard.press('Tab');
+      await archive.evaluate(el => el.focus());
+      check(await hasFocus(toggle) && await drawer.evaluate(el => el.inert),
+        `${width}px Tab reaches the mobile menu button and skips the closed drawer`);
+      await page.keyboard.press('Enter');
+      check(await hasFocus(archive) && await toggle.getAttribute('aria-expanded') === 'true',
+        `${width}px keyboard opening focuses the existing archive link`);
+      await page.keyboard.press('Enter');
+      await page.waitForURL('**/archives/');
+      await page.locator('#archive').waitFor();
+      await mask.waitFor({ state:'hidden' });
+      await page.goBack();
+      await page.waitForURL(base + '/');
+      await page.locator('#recent-posts').waitFor();
+      check(await drawer.evaluate(el => el.inert && !el.contains(document.activeElement)),
+        `${width}px archive and Back leave the drawer closed with no retained hidden focus`);
+
+      await toggle.focus();
+      await page.keyboard.press('Enter');
+      await page.keyboard.press('Escape');
+      await mask.waitFor({ state:'hidden' });
+      check(await hasFocus(toggle) && await toggle.getAttribute('aria-expanded') === 'false',
+        `${width}px Escape closes and returns focus to the menu button`);
+      await page.mouse.move(50, 450);
+      await page.mouse.wheel(0, 250);
+      await page.waitForFunction(() => scrollY > 50);
+      await page.evaluate(() => scrollTo({top:0, behavior:'instant'}));
+      await toggle.click();
+      await mask.waitFor();
+      await page.setViewportSize({ width:1440, height:780 });
+      await mask.waitFor({ state:'hidden' });
+      check(await drawer.evaluate(el => el.inert) &&
+        await page.evaluate(() => !document.body.style.overflow && !document.body.style.paddingRight),
+      `${width}px drawer closes on desktop resize without leaving a scroll lock`);
+    }
+  } finally { await page.close(); }
+}
+
 async function main() {
   const browser = await chromium.launch({ ...(process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {}), headless: true });
   try {
@@ -279,6 +332,7 @@ async function main() {
     await checkArchiveNavigation(context, errors);
     await checkMobileArticleToc(context, errors);
     await checkDesktopSearchKeyboard(context, errors);
+    await checkCompactDrawer(context, errors);
     async function go(path) { await page.goto(base + path, { waitUntil: 'domcontentloaded' }); }
     await go('/notes/');
     await page.locator('.nuo-content-tools').waitFor();

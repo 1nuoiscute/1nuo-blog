@@ -23,18 +23,37 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // sidebar menus
+  const sidebar = document.getElementById('sidebar-menus')
+  const menuMask = document.getElementById('menu-mask')
+  const mobileMenuButton = () => document.getElementById('toggle-menu')
   const sidebarFn = {
-    open: () => {
+    open: event => {
       btf.overflowPaddingR.add()
-      btf.animateIn(document.getElementById('menu-mask'), 'to_show 0.5s')
-      document.getElementById('sidebar-menus').classList.add('open')
+      menuMask.onanimationend = null
+      btf.animateIn(menuMask, 'to_show 0.5s')
+      sidebar.inert = false
+      sidebar.classList.add('open')
+      mobileMenuButton().setAttribute('aria-expanded', 'true')
       mobileSidebarOpen = true
+      if (event.detail === 0) sidebar.querySelector('a[href]')?.focus({ preventScroll: true })
     },
-    close: () => {
+    close: (restoreFocus = false) => {
+      if (!mobileSidebarOpen) return
+
       btf.overflowPaddingR.remove()
-      btf.animateOut(document.getElementById('menu-mask'), 'to_hide 0.5s')
-      document.getElementById('sidebar-menus').classList.remove('open')
+      menuMask.onanimationend = event => {
+        if (event.target !== menuMask) return
+        menuMask.style.display = ''
+        menuMask.style.animation = ''
+        menuMask.onanimationend = null
+      }
+      menuMask.style.animation = 'to_hide 0.5s'
+      sidebar.inert = true
+      sidebar.classList.remove('open')
+      const toggle = mobileMenuButton()
+      toggle?.setAttribute('aria-expanded', 'false')
       mobileSidebarOpen = false
+      if (restoreFocus) toggle?.focus({ preventScroll: true })
     }
   }
 
@@ -778,9 +797,12 @@ document.addEventListener('DOMContentLoaded', () => {
    * 手机端目录点击
    */
   const openMobileMenu = () => {
-    const toggleMenu = document.getElementById('toggle-menu')
+    const toggleMenu = mobileMenuButton()
     if (!toggleMenu) return
-    btf.addEventListenerPjax(toggleMenu, 'click', () => { sidebarFn.open() })
+    btf.addEventListenerPjax(toggleMenu, 'click', event => {
+      if (mobileSidebarOpen) sidebarFn.close(true)
+      else sidebarFn.open(event)
+    })
   }
 
   /**
@@ -955,11 +977,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const unRefreshFn = () => {
     window.addEventListener('resize', () => {
       adjustMenu(false)
-      mobileSidebarOpen && btf.isHidden(document.getElementById('toggle-menu')) && sidebarFn.close()
+      if (mobileSidebarOpen && btf.isHidden(mobileMenuButton())) sidebarFn.close()
     })
 
-    const menuMask = document.getElementById('menu-mask')
-    menuMask && menuMask.addEventListener('click', () => { sidebarFn.close() })
+    menuMask?.addEventListener('click', () => sidebarFn.close(true))
+    document.addEventListener('pjax:send', () => sidebarFn.close())
+    document.addEventListener('keydown', event => {
+      if (!mobileSidebarOpen || event.key !== 'Escape') return
+      event.preventDefault()
+      sidebarFn.close(true)
+    })
 
     clickFnOfSubMenu()
     GLOBAL_CONFIG.islazyloadPlugin && lazyloadImg()

@@ -26,6 +26,6 @@ nav#nav
     if theme.menu
       != partial('includes/header/menu_item', { desktopMenu: true }, { cache: 'header-menu-desktop' })
 
-      #toggle-menu
+      button#toggle-menu(type='button' aria-label=_p('nav.menu') aria-controls='sidebar-menus' aria-expanded='false')
         span.site-page
-          i.fas.fa-bars.fa-fw
+          i.fas.fa-bars.fa-fw(aria-hidden='true')
