@@ -247,9 +247,11 @@
       transition: none
       transform: scale(0)
       transform-origin: right bottom
+      visibility: hidden
 
       &.open
         transform: scale(1)
+        visibility: visible
 
     .toc-percentage
       float: right
@@ -304,7 +306,7 @@
         margin: 4px 0
         padding: 1px 8px
         color: var(--toc-link-color)
-        transition: all .2s ease-in-out
+        transition: color .2s ease-in-out, background-color .2s ease-in-out
         addBorderRadius()
 
         &:hover

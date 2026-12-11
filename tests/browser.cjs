@@ -125,6 +125,71 @@ async function checkArchiveNavigation(context, errors) {
     }
   } finally { await page.close(); }
 }
+async function checkMobileArticleToc(context, errors) {
+  const page = await context.newPage();
+  page.on('pageerror', e => errors.push(e.message));
+  try {
+    const cases = [
+      { width:360, query:'自动化爬虫简报项目记录', article:'/2026/02/18/news/' },
+      { width:390, query:'Hello World', article:'/2026/02/10/hello-world/' }
+    ];
+    for (const {width, query, article} of cases) {
+      await page.setViewportSize({ width, height:780 });
+      await page.goto(base + '/');
+      await page.locator('#search-button > .search').click();
+      const search = page.locator('.local-search-input input');
+      await search.waitFor();
+      await search.fill(query);
+      await page.locator('#local-search-results a[href*="' + article + '"]').first().click();
+      await page.waitForURL(url => url.pathname === article);
+      await page.locator('#article-container .highlight').first().waitFor();
+      check(await page.evaluate(() => document.documentElement.scrollWidth === innerWidth),
+        `${width}px public article does not overflow the viewport`);
+
+      await page.evaluate(() => scrollTo({ top:500, behavior:'instant' }));
+      const toggle = page.locator('#mobile-toc-button');
+      const toc = page.locator('#card-toc');
+      const firstLink = toc.locator('.toc-link').first();
+      await page.waitForFunction(() => document.getElementById('rightside').classList.contains('rightside-show'));
+      await toggle.focus();
+      await firstLink.evaluate(el => el.focus());
+      check(await toggle.evaluate(el => document.activeElement === el &&
+        el.getAttribute('aria-controls') === 'card-toc' && el.getAttribute('aria-expanded') === 'false') &&
+        !await firstLink.isVisible(), `${width}px closed article contents stay out of the focus order`);
+
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.activeElement === document.querySelector('#card-toc .toc-link'));
+      check(await firstLink.evaluate(el => document.activeElement === el) &&
+        await toggle.getAttribute('aria-expanded') === 'true', `${width}px Enter opens contents and focuses its first link`);
+      await page.keyboard.press('Tab');
+      check(await toc.evaluate(el => el.contains(document.activeElement)),
+        `${width}px Tab reaches another link in the opened contents`);
+
+      await page.keyboard.press('Escape');
+      check(await toggle.evaluate(el => document.activeElement === el && el.getAttribute('aria-expanded') === 'false') &&
+        !await firstLink.isVisible(), `${width}px Escape closes contents and restores focus`);
+
+      await page.keyboard.press('Enter');
+      await page.waitForFunction(() => document.activeElement === document.querySelector('#card-toc .toc-link'));
+      const id = decodeURIComponent((await firstLink.getAttribute('href')).slice(1));
+      await page.keyboard.press('Enter');
+      check(await page.evaluate(headingId => document.activeElement === document.getElementById(headingId), id) &&
+        await toggle.getAttribute('aria-expanded') === 'false', `${width}px activating a section moves focus into the article`);
+      await page.waitForFunction(headingId => {
+        const heading = document.getElementById(headingId).getBoundingClientRect();
+        return heading.bottom > Math.max(0, document.getElementById('nav').getBoundingClientRect().bottom) &&
+          heading.top >= -1 && heading.top < innerHeight / 3;
+      }, id);
+    }
+
+    await page.setViewportSize({ width:1440, height:800 });
+    const desktopLink = page.locator('#card-toc .toc-link').first();
+    await desktopLink.waitFor();
+    check(await desktopLink.isVisible() && !await page.locator('#mobile-toc-button').isVisible(),
+      'desktop contents remain visible as an in-page sidebar');
+  } finally { await page.close(); }
+}
+
 async function main() {
   const browser = await chromium.launch({ ...(process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {}), headless: true });
   try {
@@ -161,6 +226,7 @@ async function main() {
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
     await checkArchiveNavigation(context, errors);
+    await checkMobileArticleToc(context, errors);
     async function go(path) { await page.goto(base + path, { waitUntil: 'domcontentloaded' }); }
     await go('/notes/');
     await page.locator('.nuo-content-tools').waitFor();

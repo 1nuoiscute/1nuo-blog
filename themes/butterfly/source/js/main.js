@@ -502,6 +502,11 @@ document.addEventListener('DOMContentLoaded', () => {
     btf.addEventListenerPjax(window, 'scroll', scrollTask, { passive: true })
   }
 
+  const setMobileTocOpen = (toc, button, open) => {
+    toc.classList.toggle('open', open)
+    button.setAttribute('aria-expanded', String(open))
+  }
+
   /**
   * toc,anchor
   */
@@ -521,16 +526,37 @@ document.addEventListener('DOMContentLoaded', () => {
       $tocPercentage = $cardTocLayout.querySelector('.toc-percentage')
       isExpand = $cardToc.classList.contains('is-expand')
 
+      const mobileTocButton = document.getElementById('mobile-toc-button')
+      const closeMobileToc = () => setMobileTocOpen($cardTocLayout, mobileTocButton, false)
+      if (mobileTocButton) {
+        const closeTocOnEscape = e => {
+          if (e.key !== 'Escape' || window.innerWidth > 900 || !$cardTocLayout.classList.contains('open')) return
+
+          e.preventDefault()
+          closeMobileToc()
+          mobileTocButton.focus({ preventScroll: true })
+        }
+        btf.addEventListenerPjax($cardTocLayout, 'keydown', closeTocOnEscape)
+        btf.addEventListenerPjax(mobileTocButton, 'keydown', closeTocOnEscape)
+      }
+
       // toc元素點擊
       const tocItemClickFn = e => {
         const target = e.target.closest('.toc-link')
         if (!target) return
 
+        const heading = document.getElementById(decodeURIComponent(target.hash.slice(1)))
+        if (!heading) return
+
         e.preventDefault()
-        btf.scrollToDest(btf.getEleTop(document.getElementById(decodeURI(target.getAttribute('href')).replace('#', ''))), 300)
-        if (window.innerWidth < 900) {
-          $cardTocLayout.classList.remove('open')
+        if (mobileTocButton && window.innerWidth <= 900) {
+          closeMobileToc()
+          if (e.detail === 0) {
+            if (!heading.hasAttribute('tabindex')) heading.tabIndex = -1
+            heading.focus({ preventScroll: true })
+          }
         }
+        btf.scrollToDest(btf.getEleTop(heading), 300)
       }
 
       btf.addEventListenerPjax($cardToc, 'click', tocItemClickFn)
@@ -693,7 +719,7 @@ document.addEventListener('DOMContentLoaded', () => {
       btf.saveToLocal.set('aside-status', saveStatus, 2)
       $htmlDom.toggle('hide-aside')
     },
-    'mobile-toc-button': (p, item) => { // Show mobile toc
+    'mobile-toc-button': (p, item, event) => { // Show mobile toc
       const tocEle = document.getElementById('card-toc')
       tocEle.style.transition = 'transform 0.3s ease-in-out'
 
@@ -705,10 +731,18 @@ document.addEventListener('DOMContentLoaded', () => {
         tocEle.style.transformOrigin = `right ${tocEleHeight - tocEleBottom - btData.height / 2}px`
       }
 
-      tocEle.classList.toggle('open')
-      tocEle.addEventListener('transitionend', () => {
+      const open = !tocEle.classList.contains('open')
+      setMobileTocOpen(tocEle, item, open)
+      if (open && event.detail === 0) {
+        tocEle.querySelector('.toc-content').scrollTop = 0
+        tocEle.querySelector('.toc-link')?.focus({ preventScroll: true })
+      }
+      tocEle.ontransitionend = e => {
+        if (e.target !== tocEle) return
+
         tocEle.style.cssText = ''
-      }, { once: true })
+        tocEle.ontransitionend = null
+      }
     },
     'chat-btn': () => { // Show chat
       window.chatBtnFn()
@@ -721,7 +755,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('rightside').addEventListener('click', e => {
     const $target = e.target.closest('[id]')
     if ($target && rightSideFn[$target.id]) {
-      rightSideFn[$target.id](e.currentTarget, $target)
+      rightSideFn[$target.id](e.currentTarget, $target, e)
     }
   })
 

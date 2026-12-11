@@ -20,7 +20,7 @@ mixin rightsideItem(array)
             i.fas.fa-arrows-alt-h
       when 'toc'
         if showToc
-          button#mobile-toc-button.close(type="button" title=_p("rightside.toc"))
+          button#mobile-toc-button.close(type="button" title=_p("rightside.toc") aria-controls="card-toc" aria-expanded="false")
             i.fas.fa-list-ul
       when 'chat'
         if chat.rightside_button && chat.use
