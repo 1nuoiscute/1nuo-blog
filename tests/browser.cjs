@@ -12,6 +12,42 @@ const mapSuccessText = `已在腾讯地图标记 ${mappedCount} / ${attractionCo
 if (!['127.0.0.1', 'localhost'].includes(new URL(base).hostname)) throw new Error('Browser tests only run on loopback, never production');
 let checks = 0;
 function check(value, message) { assert(value, message); checks++; console.log('PASS', message); }
+const octoberUpdate = '/2026/10/20/site-update-2026-10-20/';
+const mayUpdate = '/2026/05/21/site-update-2026-05-21/';
+const siteCategory = '/categories/' + encodeURIComponent('建站经历') + '/';
+const updatesTag = '/tags/' + encodeURIComponent('更新') + '/';
+
+async function checkReturnToList(page, list, article, width, { revisit = false } = {}) {
+  const listUrl = page.url();
+  const link = page.locator(list + ' a.article-sort-item-title[href="' + article + '"]');
+  await link.evaluate(el => el.scrollIntoView({ block:'center', behavior:'instant' }));
+  const position = await page.evaluate(() => scrollY);
+  check(position > 40, `${width}px ${list} test starts below the top of its list`);
+  await link.click();
+  await page.waitForURL('**' + article);
+  await page.locator('#article-container').waitFor();
+  await page.evaluate(() => scrollTo({ top:0, behavior:'instant' }));
+
+  const returnToList = async () => {
+    await page.goBack();
+    await page.waitForURL(listUrl);
+    await link.waitFor();
+    await page.waitForFunction(y => Math.abs(scrollY - y) < 64, position, { timeout:5000 });
+    check(await link.evaluate(el => {
+      const bounds = el.getBoundingClientRect();
+      return window.readingNavigationTest && bounds.top >= 0 && bounds.bottom <= innerHeight;
+    }), `${width}px returns to the same ${list} entry without a full reload`);
+  };
+
+  await returnToList();
+  if (revisit) {
+    await page.goForward();
+    await page.waitForURL('**' + article);
+    await page.locator('#article-container').waitFor();
+    await returnToList();
+  }
+}
+
 async function checkArchiveNavigation(context, errors) {
   const page = await context.newPage();
   page.on('pageerror', e => errors.push(e.message));
@@ -34,6 +70,7 @@ async function checkArchiveNavigation(context, errors) {
       await page.setViewportSize({ width, height:900 });
       await page.goto(base + '/');
       await page.locator('#nav.show').waitFor();
+      await page.evaluate(() => { window.readingNavigationTest = true; });
       const toggle = page.locator('#toggle-menu');
       check(await toggle.isVisible() === compact, `${width}px uses the expected navigation layout`);
       const menu = page.locator(compact ? '#sidebar-menus' : '#nav');
@@ -62,9 +99,29 @@ async function checkArchiveNavigation(context, errors) {
         await archive.click();
       }
       await page.waitForURL('**/archives/');
-      await page.locator('#archive a[href="/2026/10/20/site-update-2026-10-20/"]').click();
-      await page.waitForURL('**/site-update-2026-10-20/');
+      await page.locator('#archive a[href="' + octoberUpdate + '"]').click();
+      await page.waitForURL('**' + octoberUpdate);
       check(await page.locator('#article-container').isVisible(), `${width}px opens a public article from the homepage archive route`);
+
+      if (width !== 1440 && width !== 360) continue;
+      await page.goBack();
+      await page.waitForURL('**/archives/');
+      await page.locator('#pagination a[href="/archives/page/2/"]').first().click();
+      await page.waitForURL('**/archives/page/2/');
+      await checkReturnToList(page, '#archive', mayUpdate, width, { revisit:true });
+
+      await page.goto(base + '/');
+      await page.evaluate(() => { window.readingNavigationTest = true; });
+      if (compact) await toggle.click();
+      await menu.locator('a[href="/categories/"]').first().click();
+      await page.locator('.category-lists a[href="' + siteCategory + '"]').click();
+      await page.waitForURL('**' + siteCategory);
+      await checkReturnToList(page, '#category', octoberUpdate, width);
+      await page.locator('#category a.article-sort-item-title[href="' + octoberUpdate + '"]').click();
+      await page.waitForURL('**' + octoberUpdate);
+      await page.locator('a.post-meta__tags[href="' + updatesTag + '"]').click();
+      await page.waitForURL('**' + updatesTag);
+      await checkReturnToList(page, '#tag', octoberUpdate, width);
     }
   } finally { await page.close(); }
 }
@@ -174,6 +231,13 @@ async function main() {
       await searchPage.waitForURL('**/site-update-2026-05-21/**');
       check(await searchPage.locator('#article-container').isVisible(),
         `${width}px search opens a public article from the homepage`);
+      await searchPage.goBack();
+      await searchPage.waitForURL(base + '/');
+      await searchPage.locator('#search-mask').waitFor({ state:'hidden' });
+      await openSearch.click();
+      await result.waitFor();
+      check(await input.inputValue() === '浅粉主题上线' && attempts === 2,
+        `${width}px reopening search after Back keeps the query and results`);
       await searchPage.close();
     }
 

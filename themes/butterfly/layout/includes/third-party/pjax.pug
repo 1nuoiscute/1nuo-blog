@@ -24,7 +24,7 @@ script.
       selectors: pjaxSelectors,
       cacheBust: false,
       analytics: !{theme.google_analytics ? true : false},
-      scrollRestoration: false
+      scrollRestoration: true
     })
 
     const triggerPjaxFn = (val) => {
@@ -61,6 +61,13 @@ script.
       })
 
       triggerPjaxFn(window.globalFn.pjaxComplete)
+    })
+
+    document.addEventListener('pjax:success', e => {
+      if (e.history === false && e.scrollPos) {
+        // PJAX rewrites the destination's saved position before rendering a history entry.
+        history.replaceState({ ...history.state, scrollPos: e.scrollPos }, '')
+      }
     })
 
     document.addEventListener('pjax:error', e => {

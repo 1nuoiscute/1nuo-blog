@@ -67,7 +67,7 @@ script.
         script.id = 'MathJax-script'
         script.async = true
         document.head.appendChild(script)
-      } else {
+      } else if (MathJax.startup?.document) {
         MathJax.startup.document.state(0)
         MathJax.texReset()
         MathJax.typesetPromise()

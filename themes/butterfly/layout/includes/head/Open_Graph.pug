@@ -7,6 +7,10 @@ if theme.Open_Graph_meta.enable
       fb_admins: theme.facebook_comments.user_id || '',
       fb_app_id: theme.facebook_comments.app_id || '',
     }, theme.Open_Graph_meta.option)
+    // Keep the description tag present on generated lists so PJAX can replace it.
+    if (!ogOption.description && !page.description && !page.excerpt && !page.content && !config.description) {
+      ogOption.description = pageTitle || config.title
+    }
   -
   != open_graph(ogOption)
 else
