@@ -140,6 +140,7 @@ main {
 /* --- 鐒︾偣鐘舵€?--- */
 a:focus-visible,
 button:focus-visible,
+#nav .site-page.group[tabindex]:focus-visible,
 .btn:focus-visible,
 .page-number:focus-visible,
 input:focus-visible,

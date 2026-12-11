@@ -26,6 +26,7 @@ menu:
   讨论: /discuss/ || fas fa-comments
   账号: /account/ || fas fa-user
   收纳||fas fa-boxes:
+    文章归档: /archives/ || fas fa-archive || desktop
     探索: /explore/ || fas fa-compass
     订阅: /subscribe/ || fas fa-rss
     笔记: /notes/ || fas fa-book

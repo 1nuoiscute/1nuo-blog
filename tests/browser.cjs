@@ -12,6 +12,62 @@ const mapSuccessText = `已在腾讯地图标记 ${mappedCount} / ${attractionCo
 if (!['127.0.0.1', 'localhost'].includes(new URL(base).hostname)) throw new Error('Browser tests only run on loopback, never production');
 let checks = 0;
 function check(value, message) { assert(value, message); checks++; console.log('PASS', message); }
+async function checkArchiveNavigation(context, errors) {
+  const page = await context.newPage();
+  page.on('pageerror', e => errors.push(e.message));
+  try {
+    await page.setViewportSize({ width:1440, height:900 });
+    await page.goto(base + '/');
+    await page.locator('#nav.show').waitFor();
+    const desktopMin = await page.evaluate(() => {
+      const nav = document.getElementById('nav');
+      const items = [...document.querySelector('#blog-info > a').children, ...document.getElementById('menus').children];
+      return Math.max(769, items.reduce((width, item) => width + item.offsetWidth, 0) + 120 + innerWidth - nav.offsetWidth);
+    });
+    const viewports = [
+      {width:1440, compact:false},
+      {width:desktopMin+4, compact:false, keyboard:true},
+      {width:Math.max(768, desktopMin-4), compact:true},
+      {width:360, compact:true}
+    ];
+    for (const {width, compact, keyboard} of viewports) {
+      await page.setViewportSize({ width, height:900 });
+      await page.goto(base + '/');
+      await page.locator('#nav.show').waitFor();
+      const toggle = page.locator('#toggle-menu');
+      check(await toggle.isVisible() === compact, `${width}px uses the expected navigation layout`);
+      const menu = page.locator(compact ? '#sidebar-menus' : '#nav');
+      const labels = await menu.locator('.menus_items > .menus_item > a').allTextContents();
+      check(labels.map(label => label.trim()).slice(0, 4).join('、') === '主页、分类、开往、友链',
+        `${width}px keeps Travelling before friend links`);
+      const archive = menu.locator('a[href="/archives/"]');
+      const desktopGroup = menu.locator('.menus_item', { has:page.locator('a[href="/archives/"]') }).locator('.site-page.group');
+      check(await archive.count() === 1, `${width}px has a single archive link in its navigation`);
+      if (compact) {
+        await toggle.click();
+        await archive.click();
+      } else if (keyboard) {
+        await menu.locator('a[href="/account/"]').focus();
+        await page.keyboard.press('Tab');
+        check(await desktopGroup.evaluate(el => document.activeElement === el), 'keyboard focus opens the desktop collection menu');
+        await page.keyboard.press('Tab');
+        check(await archive.evaluate(el => document.activeElement === el), 'Tab reaches the archive link');
+        check(await archive.evaluate(el => {
+          const bounds = el.closest('ul').getBoundingClientRect();
+          return bounds.left >= 0 && bounds.right <= innerWidth && document.documentElement.scrollWidth <= innerWidth;
+        }), 'archive submenu fits at the desktop navigation breakpoint');
+        await page.keyboard.press('Enter');
+      } else {
+        await desktopGroup.hover();
+        await archive.click();
+      }
+      await page.waitForURL('**/archives/');
+      await page.locator('#archive a[href="/2026/10/20/site-update-2026-10-20/"]').click();
+      await page.waitForURL('**/site-update-2026-10-20/');
+      check(await page.locator('#article-container').isVisible(), `${width}px opens a public article from the homepage archive route`);
+    }
+  } finally { await page.close(); }
+}
 async function main() {
   const browser = await chromium.launch({ ...(process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {}), headless: true });
   try {
@@ -22,7 +78,7 @@ async function main() {
       if (url.pathname.endsWith('/pjax.min.js')) return route.fulfill({ contentType:'application/javascript', path:require.resolve('pjax/pjax.min.js') });
       if (url.pathname.includes('/@fortawesome/fontawesome-free@')) return route.fulfill({
         contentType:'text/css',
-        body:'.fa-fw{display:inline-block;width:1.25em;text-align:center}.fa-search::before{content:"⌕"}'
+        body:'.fa-fw{display:inline-block;width:1.25em;text-align:center}.fa-search::before{content:"⌕"}.fa-bars::before{content:"☰"}'
       });
       // The theme's subtitle effect needs the real Typed library; stub only its API.
       if (/typed/i.test(url.pathname)) return route.fulfill({ contentType:'application/javascript', body:'window.Typed=function Typed(el,opts){this.el=el;this.opts=opts||{};};window.Typed.prototype.start=function(){};window.Typed.prototype.stop=function(){};window.Typed.prototype.destroy=function(){};' });
@@ -47,6 +103,7 @@ async function main() {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
+    await checkArchiveNavigation(context, errors);
     async function go(path) { await page.goto(base + path, { waitUntil: 'domcontentloaded' }); }
     await go('/notes/');
     await page.locator('.nuo-content-tools').waitFor();
