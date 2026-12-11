@@ -20,6 +20,10 @@ async function main() {
       const url = new URL(route.request().url());
       if (url.origin === new URL(base).origin) return route.continue();
       if (url.pathname.endsWith('/pjax.min.js')) return route.fulfill({ contentType:'application/javascript', path:require.resolve('pjax/pjax.min.js') });
+      if (url.pathname.includes('/@fortawesome/fontawesome-free@')) return route.fulfill({
+        contentType:'text/css',
+        body:'.fa-fw{display:inline-block;width:1.25em;text-align:center}.fa-search::before{content:"⌕"}'
+      });
       // The theme's subtitle effect needs the real Typed library; stub only its API.
       if (/typed/i.test(url.pathname)) return route.fulfill({ contentType:'application/javascript', body:'window.Typed=function Typed(el,opts){this.el=el;this.opts=opts||{};};window.Typed.prototype.start=function(){};window.Typed.prototype.stop=function(){};window.Typed.prototype.destroy=function(){};' });
       // All other remote requests are isolated. Specific mocks below override this route.
@@ -84,6 +88,37 @@ async function main() {
     const index = await (await context.request.get(base + '/search.json')).json();
     check(index.some(item => item.url.includes('/notes/') && item.content.includes('戴维南')), 'search includes note body text');
     check(!index.some(item => /^\/(rate|explore)\//.test(item.url)), 'search excludes admin and app resources');
+
+    for (const [width, failure] of [[1280, 'http'], [360, 'offline']]) {
+      const searchPage = await context.newPage();
+      searchPage.on('pageerror', e => errors.push(e.message));
+      await searchPage.setViewportSize({ width, height: 850 });
+      let attempts = 0;
+      await searchPage.route(base + '/search.json', route => {
+        if (++attempts > 1) return route.continue();
+        if (failure === 'offline') return route.abort('internetdisconnected');
+        return route.fulfill({ status:503, contentType:'text/plain', body:'Unavailable' });
+      });
+      await searchPage.goto(base + '/');
+      const openSearch = searchPage.locator('#search-button > .search');
+      await openSearch.click();
+      const retry = searchPage.getByRole('button', { name:'重新加载搜索' });
+      await retry.waitFor({ timeout:5000 });
+      check((await searchPage.locator('#search-load-status').textContent()).includes('请重试'),
+        `${width}px search describes the index failure (${failure})`);
+      await retry.click();
+      const input = searchPage.locator('.local-search-input input');
+      await input.waitFor({ timeout:5000 });
+      check(attempts === 2 && await input.evaluate(el => el === document.activeElement),
+        `${width}px one retry restores search and focuses the input`);
+      await input.fill('浅粉主题上线');
+      const result = searchPage.locator('#local-search-results a[href*="site-update-2026-05-21"]');
+      await result.click();
+      await searchPage.waitForURL('**/site-update-2026-05-21/**');
+      check(await searchPage.locator('#article-container').isVisible(),
+        `${width}px search opens a public article from the homepage`);
+      await searchPage.close();
+    }
 
     await go('/explore/game2048-app/');
     await page.locator('.lb-h').click();

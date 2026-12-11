@@ -38,6 +38,8 @@ search:
   title: Search
   close: Close search
   load_data: Loading Database
+  load_error: Search could not load. Please try again.
+  retry: Retry search
   input_placeholder: Search for Posts
   algolia_search:
     hits_empty: 'No results found for: ${query}'

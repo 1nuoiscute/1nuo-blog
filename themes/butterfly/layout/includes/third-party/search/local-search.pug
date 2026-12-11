@@ -7,8 +7,9 @@
         i.fas.fa-times
 
     #loading-database.text-center
-      i.fas.fa-spinner.fa-pulse
-      span= '  ' + _p("search.load_data")
+      i.fas.fa-spinner.fa-pulse(aria-hidden='true')
+      span#search-load-status(role='status' data-error=_p('search.load_error'))= _p('search.load_data')
+      button#search-load-retry(type='button' hidden)= _p('search.retry')
 
     .local-search-input
       input(placeholder=theme.search.placeholder || _p("search.input_placeholder") type="text")

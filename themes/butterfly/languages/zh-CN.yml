@@ -39,6 +39,8 @@ search:
   title: 搜索
   close: 关闭搜索
   load_data: 数据加载中
+  load_error: 搜索暂时无法加载，请重试。
+  retry: 重新加载搜索
   input_placeholder: 搜索文章
   algolia_search:
     hits_empty: '未找到符合您查询的内容：${query}'

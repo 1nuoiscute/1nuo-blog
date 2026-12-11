@@ -170,30 +170,29 @@ class LocalSearch {
     return resultItems
   }
 
-  fetchData () {
+  async fetchData () {
     const isXml = !this.path.endsWith('json')
-    fetch(this.path)
-      .then(response => response.text())
-      .then(res => {
-        // Get the contents from search data
-        this.isfetched = true
-        this.datas = isXml
-          ? [...new DOMParser().parseFromString(res, 'text/xml').querySelectorAll('entry')].map(element => ({
-              title: element.querySelector('title').textContent,
-              content: element.querySelector('content').textContent,
-              url: element.querySelector('url').textContent
-            }))
-          : JSON.parse(res)
-        // Only match articles with non-empty titles
-        this.datas = this.datas.filter(data => data.title).map(data => {
-          data.title = data.title.trim()
-          data.content = data.content ? data.content.trim().replace(/<[^>]+>/g, '') : ''
-          data.url = decodeURIComponent(data.url).replace(/\/{2,}/g, '/')
-          return data
-        })
-        // Remove loading animation
-        window.dispatchEvent(new Event('search:loaded'))
-      })
+    const response = await fetch(this.path)
+    if (!response.ok) throw new Error('Search data request failed')
+    let data
+    if (isXml) {
+      const xml = new DOMParser().parseFromString(await response.text(), 'text/xml')
+      if (xml.querySelector('parsererror')) throw new Error('Invalid search data')
+      data = [...xml.querySelectorAll('entry')].map(element => ({
+        title: element.querySelector('title').textContent,
+        content: element.querySelector('content').textContent,
+        url: element.querySelector('url').textContent
+      }))
+    } else {
+      data = await response.json()
+    }
+    // Only mark the index as loaded after parsing and preparing it.
+    this.datas = data.filter(item => item.title).map(item => ({
+      title: item.title.trim(),
+      content: item.content ? item.content.trim().replace(/<[^>]+>/g, '') : '',
+      url: decodeURIComponent(item.url).replace(/\/{2,}/g, '/')
+    }))
+    this.isfetched = true
   }
 
   // Highlight by wrapping node in mark elements with the given class name
@@ -478,9 +477,35 @@ window.addEventListener('load', () => {
     $loadingStatus.hidden = true
   }
 
-  let loadFlag = false
   const $searchMask = document.getElementById('search-mask')
   const $searchDialog = document.querySelector('#local-search .search-dialog')
+  const $loadDataItem = document.getElementById('loading-database')
+  const $loadSpinner = $loadDataItem.querySelector('i')
+  const $loadStatus = document.getElementById('search-load-status')
+  const $loadRetry = document.getElementById('search-load-retry')
+  const loadingText = $loadStatus.textContent
+  let searchOpen = false
+  let loadingDatabase = false
+
+  const loadDatabase = async () => {
+    if (localSearch.isfetched || loadingDatabase) return
+    loadingDatabase = true
+    $loadStatus.textContent = loadingText
+    $loadSpinner.hidden = false
+    $loadRetry.hidden = true
+    try {
+      await localSearch.fetchData()
+      $loadDataItem.remove()
+      if (searchOpen) input.focus()
+    } catch {
+      $loadStatus.textContent = $loadStatus.dataset.error
+      $loadSpinner.hidden = true
+      $loadRetry.hidden = false
+      if (searchOpen) $loadRetry.focus()
+    } finally {
+      loadingDatabase = false
+    }
+  }
 
   // fix safari
   const fixSafariHeight = () => {
@@ -490,15 +515,12 @@ window.addEventListener('load', () => {
   }
 
   const openSearch = () => {
+    searchOpen = true
     btf.overflowPaddingR.add()
     btf.animateIn($searchMask, 'to_show 0.5s')
     btf.animateIn($searchDialog, 'titleScale 0.5s')
-    setTimeout(() => { input.focus() }, 300)
-    if (!loadFlag) {
-      !localSearch.isfetched && localSearch.fetchData()
-      input.addEventListener('input', inputEventFunction)
-      loadFlag = true
-    }
+    if (localSearch.isfetched) input.focus()
+    else loadDatabase()
     // shortcut: ESC
     document.addEventListener('keydown', function f (event) {
       if (event.code === 'Escape') {
@@ -512,6 +534,7 @@ window.addEventListener('load', () => {
   }
 
   const closeSearch = () => {
+    searchOpen = false
     btf.overflowPaddingR.remove()
     btf.animateOut($searchDialog, 'search_close .5s')
     btf.animateOut($searchMask, 'to_hide 0.5s')
@@ -525,8 +548,10 @@ window.addEventListener('load', () => {
   const searchFnOnce = () => {
     document.querySelector('#local-search .search-close-button').addEventListener('click', closeSearch)
     $searchMask.addEventListener('click', closeSearch)
+    input.addEventListener('input', inputEventFunction)
+    $loadRetry.addEventListener('click', loadDatabase)
     if (GLOBAL_CONFIG.localSearch.preload) {
-      localSearch.fetchData()
+      loadDatabase()
     }
     localSearch.highlightSearchWords(document.getElementById('article-container'))
 
@@ -548,12 +573,6 @@ window.addEventListener('load', () => {
     // Initial state
     toggleResultsVisibility(false)
   }
-
-  window.addEventListener('search:loaded', () => {
-    const $loadDataItem = document.getElementById('loading-database')
-    $loadDataItem.nextElementSibling.style.visibility = 'visible'
-    $loadDataItem.remove()
-  })
 
   searchClickFn()
   searchFnOnce()
