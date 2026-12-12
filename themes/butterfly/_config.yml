@@ -20,11 +20,11 @@ nav:
 menu:
   文章||fas fa-folder-open:
     文章归档: /archives/ || fas fa-archive || desktop
+    笔记: /notes/ || fas fa-book
     分类: /categories/ || fas fa-folder-open
     标签: /tags/ || fas fa-tags
     内容地图: /graph/ || fas fa-project-diagram
     随机漫游: /wander/ || fas fa-dice
-  笔记: /notes/ || fas fa-book
   探索: /explore/ || fas fa-compass
   生活||fas fa-leaf:
     旅行评测: /rate/ || fas fa-map-marked-alt
