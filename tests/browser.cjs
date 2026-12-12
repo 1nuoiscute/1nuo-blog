@@ -181,7 +181,7 @@ async function checkArchiveNavigation(context, errors) {
       check(await page.locator('#blog-info .nav-site-title[href="/"]').count() === 1 &&
         await menu.locator('.menus_item:first-child .menus_item_child a[href="/notes/"], .menus_item_child a[href="/rate/"], .menus_item_child a[href="/now/"]').count() === 3,
         width + 'px keeps home, notes, reviews and Now accessible');
-      if (!compact) check(await page.locator('#menus').evaluate(el => el.offsetWidth < 560), 'compact navigation width');
+      if (!compact) check(await page.locator('#menus').evaluate(el => el.offsetWidth < 580), 'compact navigation width');
       const archive = menu.locator('a[href="/archives/"]');
       const desktopGroup = menu.locator('.menus_item', { has:page.locator('a[href="/archives/"]') }).locator('.site-page.group');
       check(await archive.count() === 1, `${width}px has a single archive link in its navigation`);
@@ -190,6 +190,8 @@ async function checkArchiveNavigation(context, errors) {
         await archive.click();
       } else if (keyboard) {
         await menu.locator('#search-button > .search').focus();
+        await page.keyboard.press('Tab');
+        check(await page.locator('#nav-home[href="/"]').evaluate(el => document.activeElement === el), 'Tab reaches home after search');
         await page.keyboard.press('Tab');
         check(await desktopGroup.evaluate(el => document.activeElement === el), 'keyboard focus opens the desktop collection menu');
         await page.keyboard.press('Tab');
@@ -364,6 +366,8 @@ async function checkCompactDrawer(context, errors) {
       const hasFocus = locator => locator.evaluate(el => document.activeElement === el);
 
       await page.locator('#search-button > .search').focus();
+      await page.keyboard.press('Tab');
+      check(await hasFocus(page.locator('#nav-home[href="/"]')), 'Mobile home follows search');
       await page.keyboard.press('Tab');
       await archive.evaluate(el => el.focus());
       check(await hasFocus(toggle) && await drawer.evaluate(el => el.inert),

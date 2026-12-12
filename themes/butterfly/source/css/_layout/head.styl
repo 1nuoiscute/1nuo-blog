@@ -432,7 +432,28 @@
             color: var(--font-color) !important
             text-shadow: none !important
 
+  #nav-home
+    display: inline-flex
+    align-items: center
+    justify-content: center
+    gap: 4px
+    min-width: 36px
+    min-height: 36px
+    padding: 0 0 0 10px
+    vertical-align: middle
+    font-size: .75em
+
   &.hide-menu
+    #nav-home
+      padding: 0
+
+      span
+        display: none
+
+      svg
+        width: 19px
+        height: 19px
+
     #toggle-menu
       display: inline-block !important
 

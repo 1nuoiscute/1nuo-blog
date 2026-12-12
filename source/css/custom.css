@@ -620,3 +620,28 @@ body.nuo-reading-mode #article-container img { border-radius: 12px; }
   .nuo-graph-skeleton { animation: none; }
   .nuo-graph-topic, .nuo-graph-kind, .nuo-graph-btn { transition: none; }
 }
+
+/* 招行办卡实录：按原图比例并排，点开查看原图。 */
+#article-container .cmb-photos {
+  display: grid;
+  grid-template-columns: 2.79fr 1fr;
+  gap: 12px;
+  max-width: 548px;
+  margin: 1.25em auto 1.7em;
+}
+#article-container .cmb-photos.cmb-gift {
+  display: block;
+  max-width: min(230px, 75%);
+}
+#article-container .cmb-photos a {
+  display: block;
+  min-width: 0;
+  cursor: zoom-in;
+}
+#article-container .cmb-photos img {
+  width: 100%;
+  height: auto;
+  margin: 0;
+  border-radius: 9px;
+  box-shadow: 0 0 0 1px rgb(100 120 145 / 16%);
+}
