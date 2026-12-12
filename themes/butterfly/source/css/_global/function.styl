@@ -150,10 +150,6 @@ if hexo-config('enter_transitions')
   #footer
     animation: bottom-top 1s
 
-  #page-header:not(.full_page),
-  #nav.show
-    animation: header-effect 1s
-
   #site-title,
   #site-subtitle
     animation: titleScale 1s
@@ -248,13 +244,6 @@ if hexo-config('avatar.effect') == true
     opacity: .4
     transform: translate(0, 0)
 
-@keyframes header-effect
-  0%
-    transform: translateY(-35px)
-
-  100%
-    transform: translateY(0)
-
 @keyframes bottom-top
   0%
     transform: translateY(35px)
@@ -307,15 +296,6 @@ if hexo-config('avatar.effect') == true
 
   to
     transform: rotate(360deg)
-
-@keyframes sub_menus
-  0%
-    opacity: 0
-    transform: translateY(10px)
-
-  100%
-    opacity: 1
-    transform: translateY(0)
 
 @keyframes donate_effcet
   0%
