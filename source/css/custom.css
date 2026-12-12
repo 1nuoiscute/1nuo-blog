@@ -621,24 +621,20 @@ body.nuo-reading-mode #article-container img { border-radius: 12px; }
   .nuo-graph-topic, .nuo-graph-kind, .nuo-graph-btn { transition: none; }
 }
 
-/* 招行办卡实录：按原图比例并排，点开查看原图。 */
-#article-container .cmb-photos {
-  display: grid;
-  grid-template-columns: 2.79fr 1fr;
-  gap: 12px;
-  max-width: 548px;
-  margin: 1.25em auto 1.7em;
+/* 招行办卡实录 */
+#article-container .cmb-photo {
+  width: 100%;
+  max-width: 368px;
+  margin: 1.3em auto 1.8em;
 }
-#article-container .cmb-photos.cmb-gift {
+#article-container .cmb-application { max-width: 246px; }
+#article-container .cmb-gift { max-width: 230px; }
+#article-container .cmb-photo a {
   display: block;
-  max-width: min(230px, 75%);
-}
-#article-container .cmb-photos a {
-  display: block;
-  min-width: 0;
   cursor: zoom-in;
 }
-#article-container .cmb-photos img {
+#article-container .cmb-photo img {
+  display: block;
   width: 100%;
   height: auto;
   margin: 0;

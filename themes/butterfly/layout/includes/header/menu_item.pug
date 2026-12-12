@@ -1,5 +1,10 @@
 if theme.menu
   .menus_items
+    if desktopMenu
+      .menus_item
+        a#nav-home.site-page(href=url_for('/'))
+          i.fa-fw.fas.fa-house(aria-hidden="true")
+          span 主页
     each value, label in theme.menu
       if typeof value !== 'object'
         .menus_item

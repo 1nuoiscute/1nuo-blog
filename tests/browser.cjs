@@ -172,16 +172,20 @@ async function checkArchiveNavigation(context, errors) {
       check(await toggle.isVisible() === compact, `${width}px uses the expected navigation layout`);
       const menu = page.locator(compact ? '#sidebar-menus' : '#nav');
       const labels = await menu.locator('.menus_items > .menus_item > .site-page').allTextContents();
-      check(labels.map(label => label.trim()).join('、') === '文章、探索、生活、讨论、更多、账号' &&
-        await menu.locator('a[href="/link/"]').count() === 1, width + 'px keeps six entries and friend links');
+      check(labels.map(label => label.trim()).join('、') === (compact ? '' : '主页、') + '文章、探索、生活、讨论、更多、账号' &&
+        await menu.locator('a[href="/link/"]').count() === 1, width + 'px keeps navigation order and friend links');
       const train = page.locator('#blog-info a[href="https://www.travellings.cn/go.html"]');
       check(await train.isVisible() && (await train.innerText()).trim() === '开往' &&
         await train.evaluate(el => el.getBoundingClientRect().right <= el.parentElement.getBoundingClientRect().right),
         width + 'px exposes Travelling without opening a menu');
       check(await page.locator('#blog-info .nav-site-title[href="/"]').count() === 1 &&
-        await menu.locator('.menus_item:first-child .menus_item_child a[href="/notes/"], .menus_item_child a[href="/rate/"], .menus_item_child a[href="/now/"]').count() === 3,
+        await menu.locator('.menus_item:has(.group > span:text-is("文章")) .menus_item_child a[href="/notes/"], .menus_item_child a[href="/rate/"], .menus_item_child a[href="/now/"]').count() === 3,
         width + 'px keeps home, notes, reviews and Now accessible');
       if (!compact) check(await page.locator('#menus').evaluate(el => el.offsetWidth < 580), 'compact navigation width');
+      if (!compact) check(await page.locator('#nav-home span').evaluate(home => {
+        const article = document.querySelector('#nav .menus_item .group span');
+        return Math.abs(home.getBoundingClientRect().top - article.getBoundingClientRect().top) < 1;
+      }), 'Home and Articles share a baseline');
       const archive = menu.locator('a[href="/archives/"]');
       const desktopGroup = menu.locator('.menus_item', { has:page.locator('a[href="/archives/"]') }).locator('.site-page.group');
       check(await archive.count() === 1, `${width}px has a single archive link in its navigation`);
@@ -367,7 +371,7 @@ async function checkCompactDrawer(context, errors) {
 
       await page.locator('#search-button > .search').focus();
       await page.keyboard.press('Tab');
-      check(await hasFocus(page.locator('#nav-home[href="/"]')), 'Mobile home follows search');
+      check(await hasFocus(page.locator('#mobile-home[href="/"]')), 'Mobile home follows search');
       await page.keyboard.press('Tab');
       await archive.evaluate(el => el.focus());
       check(await hasFocus(toggle) && await drawer.evaluate(el => el.inert),
