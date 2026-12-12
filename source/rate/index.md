@@ -134,6 +134,7 @@ comments: false
   var pkSelected = [null, null];
   var activeCategory = null;
   var rateLoading = false;
+  var rateFilterTimer;
 
   function parseLocation(locStr) {
     if (!locStr) return { province: '未知', city: '未知' };
@@ -328,11 +329,20 @@ comments: false
     document.querySelectorAll('.nuo-section').forEach(s => s.style.display = 'none');
     document.getElementById('nuo-filter-bar').style.display = (cat === 'attractions') ? 'flex' : 'none';
     document.getElementById(`section-${cat}`).style.display = 'block';
-    if (cat === 'attractions') setTimeout(() => { if(myChart) myChart.resize(); applyFilters(); }, 100);
+    clearTimeout(rateFilterTimer);
+    if (cat === 'attractions') {
+      const section = document.getElementById('section-attractions');
+      rateFilterTimer = setTimeout(() => {
+        if (!section.isConnected) return;
+        if (myChart) myChart.resize();
+        applyFilters();
+      }, 100);
+    }
     if (cat === 'map' && window.ensureTravelMap) window.ensureTravelMap();
   }
   window.addEventListener('click', rateClick);
   function cleanupRate() {
+    clearTimeout(rateFilterTimer);
     if (myChart) myChart.dispose();
     window.removeEventListener('click', rateClick);
     document.removeEventListener('pjax:send', cleanupRate);
