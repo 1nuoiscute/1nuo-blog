@@ -1,5 +1,6 @@
 'use strict';
 // Serve generated files on loopback only; no persistent preview process.
+require('./home.cjs');
 const http = require('node:http');
 const fs = require('node:fs');
 const path = require('node:path');

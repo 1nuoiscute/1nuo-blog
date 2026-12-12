@@ -1,0 +1,35 @@
+- const garden = garden_home()
+.garden-home
+  if garden.latest
+    a.garden-now(href=url_for('/now/'))
+      strong 最近在做什么
+      time(datetime=garden.latest.date)= garden.latest.date
+      each line in garden.latest.lines.slice(0, 3)
+        span= line.label + ' · ' + line.text
+  if garden.picks.length
+    section.garden-picks(aria-label="值得逛逛")
+      each pick in garden.picks
+        a(href=url_for(pick.path) class='garden-' + pick.art)
+          svg(viewBox="0 0 100 72" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true")
+            case pick.art
+              when 'words'
+                g(transform="rotate(-12 34 36)")
+                  rect(x="13" y="12" width="40" height="45" rx="9" fill="#fff")
+                  path(d="M23 29h19m-19 8h12")
+                g(transform="rotate(11 69 38)")
+                  path(d="M58 16h21q9 0 9 9v22q0 9-9 9h-5l-8 8-2-8h-6q-9 0-9-9V25q0-9 9-9Z" fill="#f7e4df")
+                  path(d="M59 33h19m-19 8h13")
+                path(d="M52 3v5m10-3-3 4")
+              when 'trip'
+                path(d="m8 23 28-8 26 9 28-8v40l-28 8-26-9-28 8Z" fill="#fff")
+                path(d="M36 15v40m26-31v40" opacity=".4")
+                path(d="M19 49Q29 19 45 39T73 38" stroke-dasharray="3 5")
+                path(d="M73 40S60 25 60 18a13 13 0 0 1 26 0q0 7-13 22Z" fill="#ffce95")
+                circle(cx="73" cy="18" r="4" fill="#fff")
+              default
+                path(d="M9 15q20-6 41 5 21-11 41-5v45q-20-6-41 4-21-10-41-4Z" fill="#fff")
+                path(d="M50 20v44M18 26q10-2 23 3m-23 6q10-2 23 3m-23 6q10-2 16 1m25-12 10-2m-10 12 22-3")
+                path(d="M71 13v22l6-6 5 4V12Z" fill="#ffc0b7")
+          div
+            strong= pick.title
+            span= pick.caption

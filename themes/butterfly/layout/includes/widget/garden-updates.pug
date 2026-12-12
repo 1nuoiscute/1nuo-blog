@@ -1,0 +1,10 @@
+.card-widget.garden-updates
+  .item-headline
+    i.fas.fa-history
+    span 最近更新
+  each item in garden_home().updates
+    a(href=url_for(item.path))
+      small
+        time(datetime=item.date)= item.date
+        = '　' + item.kind
+      span= item.title

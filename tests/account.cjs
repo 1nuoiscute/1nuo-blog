@@ -23,8 +23,7 @@ check(!buildConfig({ CLERK_SECRET_KEY: 'private-fixture' }).data.includes('priva
 assert.throws(() => buildConfig({ CLERK_PUBLISHABLE_KEY: 'sk_test_fixture' })); checks++;
 check(read('themes/butterfly/_config.yml').includes('账号: /account/'), 'account has a theme navigation entry');
 const menu = require('js-yaml').load(read('themes/butterfly/_config.yml')).menu;
-const storageMenu = menu['收纳||fas fa-boxes'];
-check(!menu['探索'] && !menu['订阅||fas fa-rss'] && storageMenu['探索'].includes('/explore/') && storageMenu['订阅'].includes('/subscribe/'), 'explore and subscribe belong to the storage dropdown');
+check(menu['探索'].includes('/explore/') && menu['更多||fas fa-boxes']['订阅'].includes('/subscribe/') && menu['账号||fas fa-user']['我的交流'].includes('/activity/'), 'explore, subscription and account activities have navigation entries');
 check(!account.includes('欢迎来到') && !account.includes('nuo-account-note'), 'account page omits duplicate introduction and explainer');
 const routes = JSON.parse(read('vercel.json')).routes;
 check(routes.some(route => route.headers?.['X-Robots-Tag']?.includes('noindex') && new RegExp(route.src).test('/account/')), 'account has a noindex response header');

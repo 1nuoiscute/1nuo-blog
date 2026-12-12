@@ -48,6 +48,50 @@ async function checkReturnToList(page, list, article, width, { revisit = false }
   }
 }
 
+async function checkGarden(context) {
+  const page = await context.newPage();
+  const config = require('js-yaml').load(fs.readFileSync(path.resolve(__dirname, '../source/_data/home.yml'), 'utf8'));
+  const count = Math.min(3, config.picks?.length || 0);
+  for (const width of [1440, 768, 375]) {
+    await page.setViewportSize({ width, height:900 });
+    await page.goto(base + '/');
+    await page.locator('#nav.show').waitFor();
+    const garden = page.locator('.garden-home');
+    const links = page.locator('.garden-picks a');
+    check(await links.count() === count && await page.locator('.garden-updates a').count() === 5,
+      width + 'px shows featured destinations and five recent updates');
+    const bounds = await garden.boundingBox();
+    if (count > 1) {
+      const [first, next] = await links.evaluateAll(items => items.map(a => a.getBoundingClientRect()));
+      check(width > 700 ? first.y === next.y : first.y < next.y, width + 'px uses the expected picks layout');
+    }
+    check(bounds.height <= 420 && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+      width + 'px compact homepage fits');
+    if (width === 1440) {
+      const routes = await page.locator('#nav .menus_items a, .garden-home a, .garden-updates a')
+        .evaluateAll(links => links.map(link => link.getAttribute('href')).filter(path => path.startsWith('/')));
+      for (const path of new Set(routes)) {
+        const response = await context.request.get(base + path);
+        check(response.ok(), 'navigation resolves ' + path);
+      }
+    }
+    for (const mode of ['light','dark']) {
+      await page.evaluate(mode => document.documentElement.dataset.theme = mode, mode);
+      check(await garden.evaluate(el => [...el.querySelectorAll('a')].every(a => a.scrollWidth <= a.clientWidth)), mode + ' picks fit');
+      if (process.env.HOME_PREVIEW && bounds.height) await garden.screenshot({path:process.env.HOME_PREVIEW + width + mode + '.png', animations:'disabled'});
+    }
+  }
+  await page.setViewportSize({width:1440,height:900});
+  await page.goto(base + '/page/2/');
+  check(!await page.locator('.garden-home, .garden-updates').count() && await page.locator('.recent-post-item').count() > 0, 'homepage extras stay off page two');
+  await page.goto(base + '/');
+  await page.locator('#nav .menus_item').filter({has:page.locator('a[href="/now/"]')}).hover();
+  await page.locator('#nav a[href="/now/"]').click();
+  await page.locator('.garden-journal').waitFor();
+  check(await page.locator('.garden-journal a[href="/archives/"], .garden-entry').count() > 0, 'Now has entries or an archive link');
+  await page.close();
+}
+
 async function checkArchiveNavigation(context, errors) {
   const page = await context.newPage();
   page.on('pageerror', e => errors.push(e.message));
@@ -74,8 +118,9 @@ async function checkArchiveNavigation(context, errors) {
       const toggle = page.locator('#toggle-menu');
       check(await toggle.isVisible() === compact, `${width}px uses the expected navigation layout`);
       const menu = page.locator(compact ? '#sidebar-menus' : '#nav');
-      const labels = await menu.locator('.menus_items > .menus_item > a').allTextContents();
-      check(labels.map(label => label.trim()).slice(0, 4).join('、') === '主页、分类、开往、友链',
+      const labels = await menu.locator('.menus_items > .menus_item > .site-page').allTextContents();
+      check(labels.map(label => label.trim()).join('、') === '主页、文章、笔记、探索、生活、讨论、更多、账号' &&
+        await menu.locator('.menus_item_child li:has(a[href*=travellings]) + li a[href="/link/"]').count() === 1,
         `${width}px keeps Travelling before friend links`);
       const archive = menu.locator('a[href="/archives/"]');
       const desktopGroup = menu.locator('.menus_item', { has:page.locator('a[href="/archives/"]') }).locator('.site-page.group');
@@ -84,7 +129,7 @@ async function checkArchiveNavigation(context, errors) {
         await toggle.click();
         await archive.click();
       } else if (keyboard) {
-        await menu.locator('a[href="/account/"]').focus();
+        await menu.locator('a.site-page[href="/"]').focus();
         await page.keyboard.press('Tab');
         check(await desktopGroup.evaluate(el => document.activeElement === el), 'keyboard focus opens the desktop collection menu');
         await page.keyboard.press('Tab');
@@ -113,7 +158,8 @@ async function checkArchiveNavigation(context, errors) {
       await page.goto(base + '/');
       await page.evaluate(() => { window.readingNavigationTest = true; });
       if (compact) await toggle.click();
-      await menu.locator('a[href="/categories/"]').first().click();
+      else await desktopGroup.hover();
+      await menu.locator('.menus_items a[href="/categories/"]').first().click();
       await page.locator('.category-lists a[href="' + siteCategory + '"]').click();
       await page.waitForURL('**' + siteCategory);
       await checkReturnToList(page, '#category', octoberUpdate, width);
@@ -329,6 +375,7 @@ async function main() {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
+    await checkGarden(context);
     await checkArchiveNavigation(context, errors);
     await checkMobileArticleToc(context, errors);
     await checkDesktopSearchKeyboard(context, errors);

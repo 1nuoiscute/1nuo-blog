@@ -1,0 +1,20 @@
+- const journal = garden_home()
+mixin journalEntry(entry)
+  article.garden-entry
+    h2
+      time(datetime=entry.date)= entry.date
+    each line in entry.lines
+      p
+        b= line.label
+        span= line.text
+.garden-journal
+  if journal.latest
+    +journalEntry(journal.latest)
+    each group in journal.history
+      details
+        summary= group[0] + ' 年的近况（' + group[1].length + '）'
+        each item in group[1]
+          +journalEntry(item)
+  else
+    p 这里还没有近况。先去看看最近写了什么吧。
+    a(href=url_for('/archives/')) 浏览文章归档

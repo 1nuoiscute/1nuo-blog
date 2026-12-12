@@ -1,0 +1,145 @@
+.garden-home
+  margin-bottom: 20px
+
+.garden-picks
+  display: grid
+  grid-auto-flow: column
+  grid-auto-columns: minmax(0, 1fr)
+  gap: 14px
+
+  .garden-words
+    --paper: #d6f2e5
+    --ink: #245d54
+  .garden-trip
+    --paper: #dceffc
+    --ink: #26557b
+  .garden-book
+    --paper: #f7e4df
+    --ink: #83454e
+
+  a
+    @extend .cardHover
+    display: flex
+    align-items: center
+    flex-direction: column
+    padding: 16px 8px
+    text-align: center
+    background: var(--paper)
+    color: var(--ink)
+    line-height: 1.6
+
+  svg
+    flex: none
+    width: 92px
+    height: 74px
+    margin-bottom: 6px
+
+  div
+    min-width: 0
+    width: 100%
+
+  strong, span
+    display: block
+    overflow: hidden
+    white-space: nowrap
+    text-overflow: ellipsis
+
+  strong
+    font: bold 20px/1.65 'Songti SC', 'SimSun', serif
+    letter-spacing: 1px
+
+  span
+    font-size: 13px
+
+  @media (max-width: 700px)
+    grid-auto-flow: row
+    gap: 8px
+
+    a
+      flex-direction: row
+      padding: 10px 14px
+      text-align: left
+
+    svg
+      width: 64px
+      height: 52px
+      margin: 0 16px 0 0
+
+    strong
+      font-size: 18px
+
+[data-theme='dark'] .garden-picks a
+  background: unquote('color-mix(in srgb, var(--ink) 44%, #13151b)')
+  color: var(--paper)
+
+  svg
+    color: var(--ink)
+
+.garden-now
+  @extend .cardHover
+  display: grid
+  grid-template-columns: 1fr auto
+  align-items: center
+  margin-bottom: 14px
+  padding: 12px 20px
+  color: var(--font-color)
+
+  span
+    grid-column: unquote('1 / -1')
+    overflow: hidden
+    text-overflow: ellipsis
+    white-space: nowrap
+
+  time
+    font-size: 13px
+
+.garden-updates a
+  display: block
+  padding: 8px 0
+  color: var(--font-color)
+  line-height: 1.6
+
+  & + a
+    border-top: 1px dashed var(--light-grey)
+
+  small, span
+    display: block
+
+  span
+    display: -webkit-box
+    overflow: hidden
+    -webkit-line-clamp: 2
+    -webkit-box-orient: vertical
+    overflow-wrap: anywhere
+
+.garden-journal
+  summary
+    cursor: pointer
+    padding: 12px 0
+
+  details
+    border-top: 1px solid var(--light-grey)
+
+.garden-entry
+  padding-bottom: 16px
+
+  p
+    display: flex
+    gap: 18px
+    overflow-wrap: anywhere
+
+  b
+    flex: none
+
+.garden-home a, .garden-updates a, .garden-journal a
+  &:focus-visible
+    outline: 3px solid var(--theme-color)
+    outline-offset: 3px
+
+  &:hover
+    text-decoration: underline
+    text-underline-offset: 4px
+
+@media (prefers-reduced-motion: reduce)
+  .garden-home a
+    transition: none

@@ -1,0 +1,19 @@
+picks:
+  - path: /explore/word-meeting/
+    title: 词意同遇
+    caption: 两个人，几轮能想到同一个词？
+    art: words
+  - path: /rate/
+    title: 旅行地图
+    caption: 沿着地图，翻看去过的地方
+    art: trip
+  - path: /2026/10/20/ukusik-character-study/
+    title: 乌啾角色考据
+    caption: 管道、账本与两个房间
+    art: book
+
+updates:
+  - path: /explore/word-meeting/
+    title: 双人联想游戏「词意同遇」上线
+    kind: 探索
+    date: '2026-11-13'
