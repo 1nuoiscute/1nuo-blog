@@ -7,10 +7,15 @@
 
 const { version } = require('../../package.json')
 const path = require('path')
+const fs = require('node:fs')
+const { createHash } = require('node:crypto')
 
 hexo.extend.filter.register('before_generate', () => {
   const themeConfig = hexo.theme.config
   const { CDN } = themeConfig
+  // Navigation markup and its responsive visibility rules must ship together.
+  const headerStyle = path.join(hexo.theme_dir, 'source/css/_layout/head.styl')
+  const headerHash = createHash('sha256').update(fs.readFileSync(headerStyle)).digest('hex').slice(0, 10)
 
   const thirdPartySrc = hexo.render.renderSync({ path: path.join(hexo.theme_dir, '/plugins.yml'), engine: 'yaml' })
   const internalSrc = {
@@ -75,7 +80,7 @@ hexo.extend.filter.register('before_generate', () => {
 
       result[key] = cdnSource[type]
       return result
-    }, cond === 'internal' ? { main_css: 'css/index.css' + (CDN.version ? `?v=${version}` : '') } : {})
+    }, cond === 'internal' ? { main_css: 'css/index.css' + (CDN.version ? `?v=${version}-${headerHash}` : '') } : {})
   }
 
   // delete null value
