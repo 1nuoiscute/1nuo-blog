@@ -1,0 +1,29 @@
+- const {groups, items} = site.data.projects
+section.showroom(aria-labelledby="showroom-heading")
+  header
+    h2#showroom-heading= page.title
+    a(href="https://github.com/1nuoiscute" target="_blank" rel="noopener noreferrer") GitHub ↗
+  fieldset
+    legend 按领域筛选项目
+    each label, key in Object.assign({all:'全部'}, groups)
+      label
+        input(type="radio" name="project-field" aria-label=label value=key checked=key === 'all')
+        span
+          b= label
+          em(aria-hidden='true')= ({all:'全部', hardware:'硬件', math:'建模', tools:'工具', web:'网站'})[key] || label
+  .exhibits
+    each item in items
+      article(id=item.id data-field=item.group)
+        .exhibit-art(aria-hidden="true")
+          include project-art.pug
+        .exhibit-info
+          .exhibit-meta
+            span= item.status
+            span= item.date
+          h3= item.name
+          p= item.text
+          .exhibit-tech= item.tech
+          .exhibit-links
+            each url, title in item.links
+              - const outside = url.startsWith('https://')
+              a(href=url_for(url) target=outside || item.id === 'words' ? '_blank' : null rel=outside ? 'noopener noreferrer' : null)= title + (outside ? ' ↗' : '')

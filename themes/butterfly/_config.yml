@@ -25,6 +25,7 @@ menu:
     标签: /tags/ || fas fa-tags
     内容地图: /graph/ || fas fa-project-diagram
     随机漫游: /wander/ || fas fa-dice
+  项目: /projects/ || fas fa-layer-group
   笔记: /notes/ || fas fa-book
   探索: /explore/ || fas fa-compass
   生活||fas fa-leaf:

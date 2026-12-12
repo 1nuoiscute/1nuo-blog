@@ -1,0 +1,95 @@
+groups:
+  hardware: 硬件与视觉
+  math: 数学建模
+  tools: 软件工具
+  web: 网站与互动
+
+items:
+  - id: k230
+    group: hardware
+    name: K230 Fire Guardian
+    status: SRTP 研究原型
+    date: '2026.09'
+    text: 厨房里出现火焰，摄像头看到了什么？这个团队项目把板端画面与温湿度等传感器读数放在一起，记录模型在真实设备上的表现。仓库也记录了仍待验证的问题。
+    tech: K230 · RT-Thread Smart · Linux
+    links:
+      查看源码: https://github.com/1nuoiscute/SRTP-K230-Fire-Guardian
+      实验记录: https://github.com/1nuoiscute/SRTP-K230-Fire-Guardian/tree/main/docs
+  - id: drying
+    group: math
+    name: 药材的烘干问题
+    status: 团队作品 · 省一等奖
+    date: '2026.09'
+    text: 药材越烘越小，会提前多久干透？在 2026 年全国大学生数学建模竞赛 A 题中，我们把收缩写进模型，预测达标时间从 57.51 小时缩短到 51.16 小时。
+    tech: Python · 有限体积法 · 移动边界
+    links:
+      阅读论文: https://github.com/1nuoiscute/CUMCM2026-A/blob/main/paper/paper.pdf
+      复现说明: https://github.com/1nuoiscute/CUMCM2026-A/blob/main/docs/reproduction.md
+  - id: words
+    group: web
+    name: 词意同遇
+    status: 已上线
+    date: '2026.11'
+    text: 两个人各写一个词，同时揭晓。没猜到一起，就从这两个词出发再联想一次。可以同屏轮流玩，也可以把房间链接发给朋友。
+    tech: JavaScript · Cloudflare Workers · D1
+    links:
+      和朋友玩: /explore/word-meeting/
+      实现说明: https://github.com/1nuoiscute/1nuo-blog/blob/master/docs/word-meeting.md
+  - id: taishan
+    group: hardware
+    name: 泰山派 RK3566 Skill
+    status: 已开源
+    date: '2026.07'
+    text: 做电赛视觉题时，先确认板子识别到了哪些设备，再逐项验证取帧、图像处理和串口通信。把这些步骤整理成能交给编程助手使用的工作流程。
+    tech: Linux · OpenCV · V4L2 · UART
+    links:
+      查看使用说明: https://github.com/1nuoiscute/Taishan-RK3566-Skill
+  - id: qzone
+    group: tools
+    name: QQ 空间历史整理
+    status: 开源增强分支
+    date: '2026.10'
+    text: 翻看旧说说时，中文日期容易排错，同一条动态也可能反复出现。这个增强分支修正时间排序，折叠疑似重复的记录，还能逐页保存。
+    tech: better-qzone-history · Windows
+    links:
+      查看增强版: https://github.com/1nuoiscute/better-qzone-history
+      原项目: https://github.com/ZHChen2000/qzone-history
+  - id: travel
+    group: web
+    name: 1nuo 评测
+    status: 已上线
+    date: '2026.02'
+    text: 在地图上标记去过的地方。可以只记一次到访，之后再补照片、短评和各项评分，没打分的地点不会拉低平均分。
+    tech: JavaScript · 腾讯地图 · ECharts
+    links:
+      打开旅行地图: /rate/
+      设计初衷: /2026/02/20/rate-system-launch/
+  - id: easy
+    group: tools
+    name: 小易
+    status: 初版记录
+    date: '2026.05'
+    text: 最初装在笔记本里的 AI 助手。通过飞书发消息，让它整理文件、设提醒、帮忙管理 GitHub。第一篇开发记录由小易自己执笔。
+    tech: OpenClaw · 飞书
+    links:
+      读小易的自述: /2026/05/06/2026-05-06-my-ai-sidekick-easy/
+  - id: blog
+    group: web
+    name: 1nuo.me
+    status: 持续维护
+    date: '2026.02'
+    text: 你正在逛的这个网站。文章和笔记由 Hexo 生成，内容地图把主题相近的页面连起来，登录后还能换台设备接着读。
+    tech: Hexo · Butterfly · Workers · D1
+    links:
+      漫游内容地图: /graph/
+      网站源码: https://github.com/1nuoiscute/1nuo-blog
+      建站记录: /2026/10/20/site-update-2026-10-20/
+  - id: news
+    group: tools
+    name: 西南交大电气简报
+    status: 已停更
+    date: '2026.02 — 05'
+    text: 从学校和电气学院的新闻中提取竞赛、讲座和申报信息，整理成便于查阅的简报。2026 年 5 月停止更新，留下了 29 期归档。
+    tech: Python · GitHub Actions · DeepSeek
+    links:
+      翻阅往期: /news/

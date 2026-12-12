@@ -48,6 +48,55 @@ async function checkReturnToList(page, list, article, width, { revisit = false }
   }
 }
 
+async function checkProjects(context, errors) {
+  const page = await context.newPage();
+  page.on('pageerror', e => errors.push(e.message));
+  await page.setViewportSize({width:1440, height:980});
+  await page.goto(base + '/');
+  await page.locator('#nav.show a[href="/projects/"]').click();
+  const gallery = page.locator('.showroom');
+  await gallery.waitFor();
+  const articles = gallery.locator('article');
+  const total = await articles.count();
+  check(total >= 9 && await gallery.locator('article svg').count() === total, 'each project has an illustration');
+  check(!await page.locator('.nuo-content-tools').count(), 'project gallery skips article toolbar');
+  const urls = await gallery.locator('a').evaluateAll(links => links.map(a => a.getAttribute('href')));
+  for (const url of new Set(urls)) {
+    if (url.startsWith('/')) {
+      check((await context.request.get(base + url)).ok(), 'project link opens ' + url);
+    } else {
+      check(/^https:\/\/github\.com\/[a-zA-Z0-9._/-]+$/.test(url), 'valid GitHub link');
+    }
+  }
+  for (const width of [1440,768,375,320]) {
+    await page.setViewportSize({width, height:980});
+    await page.evaluate(dark => document.documentElement.dataset.theme = dark ? 'dark' : 'light', width === 375);
+    await page.evaluate(() => scrollTo({top:0,behavior:'instant'}));
+    await page.evaluate(() => Promise.all(document.getAnimations().filter(a => a.effect.getTiming().iterations === 1).map(a => a.finished.catch(()=>{}))));
+    if (process.env.PROJECT_PREVIEW) await page.screenshot({path:process.env.PROJECT_PREVIEW + width + '.png', animations:'disabled'});
+    check(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth &&
+      [...document.querySelectorAll('.showroom article')].every(el => el.scrollWidth <= el.clientWidth)),
+      width + 'px project cards fit');
+    check(await gallery.locator('label').evaluateAll(labels => new Set(labels.map(label => label.offsetTop)).size === 1), width + 'px filters use one row');
+    const [hero, a, b] = await articles.evaluateAll(items => items.map(item => item.getBoundingClientRect()));
+    check(width <= 700 ? a.y < b.y : hero.width > a.width && a.y === b.y, width + 'px project grid');
+  }
+  await gallery.locator('input[value=all]').focus();
+  await page.keyboard.press('ArrowRight');
+  check(await gallery.locator('article:visible').count() === 2, 'keyboard selects hardware');
+  for (const group of ['math','tools','web','all']) {
+    await gallery.locator('label').filter({has:page.locator('input[value=' + group + ']')}).click();
+    const visible = await gallery.locator('article:visible').evaluateAll(items => items.map(el => el.dataset.field));
+    check(visible.length && (group === 'all' ? visible.length === total : visible.every(field => field === group)), 'filter ' + group);
+  }
+  await gallery.locator('#travel a[href="/rate/"]').click();
+  await page.waitForURL('**/rate/');
+  await page.goBack();
+  await gallery.waitFor();
+  check(await gallery.locator('article:visible').count() === total, 'project gallery works after Back');
+  await page.close();
+}
+
 async function checkGarden(context) {
   const page = await context.newPage();
   const config = require('js-yaml').load(fs.readFileSync(path.resolve(__dirname, '../source/_data/home.yml'), 'utf8'));
@@ -119,7 +168,7 @@ async function checkArchiveNavigation(context, errors) {
       check(await toggle.isVisible() === compact, `${width}px uses the expected navigation layout`);
       const menu = page.locator(compact ? '#sidebar-menus' : '#nav');
       const labels = await menu.locator('.menus_items > .menus_item > .site-page').allTextContents();
-      check(labels.map(label => label.trim()).join('、') === '主页、文章、笔记、探索、生活、讨论、更多、账号' &&
+      check(labels.map(label => label.trim()).join('、') === '主页、文章、项目、笔记、探索、生活、讨论、更多、账号' &&
         await menu.locator('.menus_item_child li:has(a[href*=travellings]) + li a[href="/link/"]').count() === 1,
         `${width}px keeps Travelling before friend links`);
       const archive = menu.locator('a[href="/archives/"]');
@@ -375,6 +424,7 @@ async function main() {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
+    await checkProjects(context, errors);
     await checkGarden(context);
     await checkArchiveNavigation(context, errors);
     await checkMobileArticleToc(context, errors);

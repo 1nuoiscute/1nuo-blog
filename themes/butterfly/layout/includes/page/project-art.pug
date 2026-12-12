@@ -1,0 +1,77 @@
+svg(viewBox="0 0 320 180" fill="none" stroke="#254559" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round" focusable="false")
+  case item.id
+    when 'k230'
+      g(transform="rotate(-9 155 90)")
+        rect(x="48" y="26" width="214" height="132" rx="12" fill="#66bca6")
+        rect(x="48" y="20" width="214" height="132" rx="12" fill="#99dcc4")
+        each x in [60,250]
+          each y in [32,140]
+            circle(cx=x cy=y r="5" fill="#fff6d6")
+        each x in [82,92,102,112,122,132,142,152,162]
+          path(d="M"+x+" 31v6" stroke-width="5")
+        path(d="M51 61H32v28h19m0 12H32v25h19m209-56h16v33h-16" fill="#fff")
+        path(d="M68 54h23l14 14m-36 55h17l15-15m53 0 17 17h30m-50-64 22-20h42" stroke="#388377")
+        rect(x="86" y="51" width="75" height="75" rx="9" fill="#385666")
+        circle(cx="123" cy="88" r="30" fill="#7899a9")
+        circle(cx="123" cy="88" r="23" fill="#243758")
+        circle(cx="123" cy="88" r="13" fill="#598ac1")
+        circle(cx="115" cy="79" r="6" fill="white" stroke="none")
+        rect(x="179" y="64" width="49" height="44" rx="3" fill="#254559")
+        text(x="203" y="90" font-size="13" text-anchor="middle" fill="white" stroke="none" font-family="monospace") K230
+        each x in [90,102,114,126,138,150,162,174,186,198,210,222]
+          circle(cx=x cy="141" r="3" fill="#ffe692")
+      path(d="M74 7H38v29m224 104h27v-24" stroke-width="4")
+      circle(cx="239" cy="49" r="35" fill="#fff7ea")
+      path(d="M238 73c-18-3-23-20-11-32q-1 10 5 10 10-9 5-25c24 14 26 42 1 47Z" fill="#ff8a73")
+      path(d="M239 72q-12-4 3-18 11 13-3 18" fill="#ffe7a6" stroke="none")
+    when 'drying'
+      path(d="M65 26v117h191M65 55h183M65 85h183M65 115h183" stroke="#8da1a0" stroke-dasharray="3 6")
+      path(d="M65 28v115h195M74 40C137 47 105 124 245 126" stroke-width="4")
+      path(d="M74 40C100 114 131 131 217 135" stroke="#ce6651" stroke-width="4")
+      g(transform="rotate(24 205 61)")
+        path(d="M161 39h78a13 23 0 0 1 0 46h-78a13 23 0 0 1 0-46Z" fill="#ffcc8a")
+        ellipse(cx="161" cy="62" rx="13" ry="23" fill="#fff3c2")
+        ellipse(cx="161" cy="62" rx="6" ry="13")
+        path(d="M187 51h21m-8 17h29m-50 7h12")
+    when 'words'
+      each pair in [['-12','雪','#fff'],['12','云','#b7e9db']]
+        g(transform="translate("+(pair[0]==='12'?170:66)+" 39) rotate("+pair[0]+" 40 49)")
+          rect(width="80" height="98" rx="12" fill=pair[2])
+          text(x="40" y="62" fill="#254559" stroke="none" text-anchor="middle" font-size="37" font-family="serif")= pair[1]
+      path(d="M160 12v11m-13-6 5 8m21-8-5 8")
+    when 'taishan'
+      rect(x="62" y="30" width="196" height="120" rx="12" fill="#fff")
+      path(d="M63 115 120 65l38 36 33-24 66 47v13q0 12-12 12H75q-12 0-12-12Z" fill="#96d7bd")
+      circle(cx="196" cy="62" r="14" fill="#ffd178")
+      path(d="M91 77V53h21m38 0h21v24m0 23v21h-21m-38 0H91v-21" stroke-width="4")
+    when 'qzone'
+      rect(x="73" y="45" width="173" height="102" rx="7" fill="#fff" transform="rotate(-9 160 96)")
+      rect(x="82" y="38" width="163" height="100" rx="8" fill="#fff")
+      path(d="M83 64h160m-98 20h69m-69 16h46m-46 15h55")
+      path(d="m111 76 8 15 17 2-13 13 3 16-15-8-15 8 3-16-13-13 17-2Z" fill="#ffd87c")
+      circle(cx="222" cy="50" r="4" fill="#ff9271")
+    when 'travel'
+      path(d="m58 55 69-20 63 20 70-20v97l-70 20-63-20-69 20Z" fill="#fff")
+      path(d="M127 35v97m63-77v97" opacity=".35")
+      path(d="M83 119q45-76 82-22t52-13" stroke-dasharray="5 6")
+      path(d="M217 94s-32-34-32-53a32 32 0 0 1 64 0q0 18-32 53Z" fill="#ff967c")
+      circle(cx="217" cy="41" r="12" fill="#fff")
+    when 'easy'
+      path(d="M159 61V33M98 80H78v29h20m122 0h20V80h-20" fill="#ffcc99")
+      circle(cx="159" cy="31" r="10" fill="#ffad91")
+      rect(x="92" y="54" width="134" height="85" rx="29" fill="#fff")
+      path(d="M130 84v12m59-12v12" stroke-width="8")
+      path(d="M145 109q14 16 28 0")
+      path(d="M241 26v23m-11-11h23M67 54v14m-7-7h14")
+    when 'blog'
+      path(d="M74 130 142 94l56 39 48-76-104 37-41-55m41 55 18-63")
+      each point in [[74,130],[198,133],[246,57],[101,39],[160,31]]
+        circle(cx=point[0] cy=point[1] r="13" fill="#fff")
+      circle(cx="142" cy="94" r="33" fill="#ffcfb4")
+      text(x="142" y="101" font-size="20" text-anchor="middle" stroke="none" fill="#254559" font-weight="bold") 1nuo
+    when 'news'
+      path(d="M75 30h151v102q0 17 16 17H91q-16 0-16-17Z" fill="#fff")
+      path(d="M226 55h29v81a14 13 0 0 1-29 0Z" fill="#c9dce6")
+      path(d="M94 53h110M94 69h110m-47 20h47m-47 17h47m-47 17h47")
+      path(d="M94 88h46v37H94Z" fill="#ffdf8d")
+      path(d="m121 92-13 16h14l-8 12")
