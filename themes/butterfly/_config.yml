@@ -20,20 +20,20 @@ nav:
 menu:
   文章||fas fa-folder-open:
     文章归档: /archives/ || fas fa-archive || desktop
-    笔记: /notes/ || fas fa-book
     分类: /categories/ || fas fa-folder-open
     标签: /tags/ || fas fa-tags
     内容地图: /graph/ || fas fa-project-diagram
     随机漫游: /wander/ || fas fa-dice
+  笔记: /notes/ || fas fa-book
   探索: /explore/ || fas fa-compass
+  生活||fas fa-leaf:
+    旅行评测: /rate/ || fas fa-map-marked-alt
+    最近在做什么: /now/ || fas fa-clock
   讨论: /discuss/ || fas fa-comments
   更多||fas fa-boxes:
-    评测: /rate/ || fas fa-map-marked-alt
-    项目展厅: /projects/ || fas fa-layer-group
-    最近在做什么: /now/ || fas fa-clock
-    开往: https://www.travellings.cn/go.html || fas fa-subway
     友链: /link/ || fas fa-link
     关于: /about/ || fas fa-heart
+    项目展厅: /projects/ || fas fa-layer-group
     订阅: /subscribe/ || fas fa-rss
     简报归档: /news/ || fas fa-newspaper
     数据: https://cloud.umami.is/share/sKfrnf4MKWP3znei || fas fa-chart-bar

@@ -5,7 +5,7 @@ if theme.menu
         .menus_item
           - const [link, icon] = value.split('||').map(part => trim(part))
           a.site-page(href=url_for(link))
-            if icon && !desktopMenu
+            if icon
               i.fa-fw(class=icon)
             span= label
       else
@@ -13,7 +13,7 @@ if theme.menu
           - const [groupLabel, groupIcon, groupClass] = label.split('||').map(part => trim(part))
           - const hideClass = groupClass === 'hide' ? 'hide' : ''
           span.site-page.group(class=hideClass tabindex=desktopMenu ? 0 : null)
-            if groupIcon && !desktopMenu
+            if groupIcon
               i.fa-fw(class=groupIcon)
             span= groupLabel
             i.fas.fa-chevron-down

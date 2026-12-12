@@ -154,7 +154,7 @@ async function checkArchiveNavigation(context, errors) {
     await page.locator('#nav.show').waitFor();
     const desktopMin = await page.evaluate(() => {
       const nav = document.getElementById('nav');
-      const items = [...document.querySelector('#blog-info > a').children, ...document.getElementById('menus').children];
+      const items = [...document.getElementById('blog-info').children, ...document.getElementById('menus').children];
       return Math.max(769, items.reduce((width, item) => width + item.offsetWidth, 0) + 120 + innerWidth - nav.offsetWidth);
     });
     const viewports = [
@@ -172,13 +172,16 @@ async function checkArchiveNavigation(context, errors) {
       check(await toggle.isVisible() === compact, `${width}px uses the expected navigation layout`);
       const menu = page.locator(compact ? '#sidebar-menus' : '#nav');
       const labels = await menu.locator('.menus_items > .menus_item > .site-page').allTextContents();
-      check(labels.map(label => label.trim()).join('、') === '文章、探索、讨论、更多、账号' &&
-        await menu.locator('.menus_item_child li:has(a[href*=travellings]) + li a[href="/link/"]').count() === 1,
-        `${width}px keeps Travelling before friend links`);
+      check(labels.map(label => label.trim()).join('、') === '文章、笔记、探索、生活、讨论、更多、账号' &&
+        await menu.locator('a[href="/link/"]').count() === 1, width + 'px keeps seven entries and friend links');
+      const train = page.locator('#blog-info a[href="https://www.travellings.cn/go.html"]');
+      check(await train.isVisible() && (await train.innerText()).trim() === '开往' &&
+        await train.evaluate(el => el.getBoundingClientRect().right <= el.parentElement.getBoundingClientRect().right),
+        width + 'px exposes Travelling without opening a menu');
       check(await page.locator('#blog-info .nav-site-title[href="/"]').count() === 1 &&
-        await menu.locator('.menus_item_child a[href="/notes/"], .menus_item_child a[href="/rate/"], .menus_item_child a[href="/now/"]').count() === 3,
+        await menu.locator('.menus_item > a[href="/notes/"], .menus_item_child a[href="/rate/"], .menus_item_child a[href="/now/"]').count() === 3,
         width + 'px keeps home, notes, reviews and Now accessible');
-      if (!compact) check(await page.locator('#menus').evaluate(el => el.offsetWidth < 420), 'compact navigation width');
+      if (!compact) check(await page.locator('#menus').evaluate(el => el.offsetWidth < 560), 'compact navigation width');
       const archive = menu.locator('a[href="/archives/"]');
       const desktopGroup = menu.locator('.menus_item', { has:page.locator('a[href="/archives/"]') }).locator('.site-page.group');
       check(await archive.count() === 1, `${width}px has a single archive link in its navigation`);
@@ -307,7 +310,9 @@ async function checkDesktopSearchKeyboard(context, errors) {
     const hasFocus = locator => locator.evaluate(el => el === document.activeElement);
     await page.locator('#blog-info .nav-site-title').focus();
     await page.keyboard.press('Tab');
-    check(await hasFocus(trigger), 'Tab reaches the desktop search button from the site title');
+    check(await hasFocus(page.locator('.nav-travelling')), 'Tab reaches Travelling from the site title');
+    await page.keyboard.press('Tab');
+    check(await hasFocus(trigger), 'Tab reaches the desktop search button from Travelling');
     await page.keyboard.press('Enter');
     await dialog.waitFor();
     await page.waitForFunction(() => document.activeElement === document.querySelector('.local-search-input input'));

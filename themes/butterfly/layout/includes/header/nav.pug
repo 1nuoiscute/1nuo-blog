@@ -5,6 +5,11 @@ nav#nav
         img.site-icon(src=url_for(theme.nav.logo) alt='Logo')
       if theme.nav.display_title
         span.site-name=config.title
+    a.nav-travelling(href="https://www.travellings.cn/go.html" target="_blank" rel="noopener" title="开往 · 随机访问另一个网站")
+      svg(width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true")
+        rect(x="4" y="2" width="16" height="16" rx="4")
+        path(d="M4 11h16M12 3v8M8 18l-3 4m11-4 3 4M7 21h10M8 14.5h.5m7 0h.5")
+      span 开往
     if globalPageType === 'post' && theme.nav.display_post_title
       a.nav-page-title(href=url_for('/'))
         span.site-name=(page.title || config.title)
