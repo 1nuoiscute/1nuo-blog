@@ -139,6 +139,7 @@
 
       a,
       span.site-page,
+      button.search,
       .site-name
         color: var(--font-color)
         text-shadow: none
@@ -171,6 +172,7 @@
 
       a,
       span.site-page,
+      button.search,
       #toggle-menu
         color: var(--font-color)
         text-shadow: none
@@ -328,7 +330,8 @@
       color: var(--white)
 
   a,
-  span.site-page
+  span.site-page,
+  button.search
     color: var(--light-grey)
 
     &:hover
@@ -355,7 +358,9 @@
           transform: rotate(180deg)
 
       & > span > i:last-child
-        padding: 4px
+        margin-left: 5px
+        padding: 4px 0
+        font-size: .68em
         transition: transform .3s
 
       .menus_item_child
@@ -418,9 +423,15 @@
     padding: 0 0 0 14px
 
     button.search
-      color: inherit
+      min-width: 32px
+      padding: 0
+      vertical-align: middle
       font-family: inherit
       line-height: inherit
+
+      svg
+        display: block
+        margin: auto
 
   .site-page
     position: relative

@@ -13,10 +13,6 @@ picks:
     art: book
 
 updates:
-  - path: /projects/
-    title: 项目展厅上线
-    kind: 网站
-    date: '2026-12-12'
   - path: /explore/word-meeting/
     title: 双人联想游戏「词意同遇」上线
     kind: 探索

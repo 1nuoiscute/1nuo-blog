@@ -53,7 +53,11 @@ async function checkProjects(context, errors) {
   page.on('pageerror', e => errors.push(e.message));
   await page.setViewportSize({width:1440, height:980});
   await page.goto(base + '/');
-  await page.locator('#nav.show a[href="/projects/"]').click();
+  const more = page.locator('#nav.show .menus_item').filter({has:page.locator('a[href="/projects/"]')});
+  check((await more.locator('.group').innerText()).trim() === '更多' &&
+    !await page.locator('.garden-updates a[href="/projects/"]').count(), 'projects only advertised under More');
+  await more.hover();
+  await more.locator('a[href="/projects/"]').click();
   const gallery = page.locator('.showroom');
   await gallery.waitFor();
   const articles = gallery.locator('article');
@@ -168,9 +172,13 @@ async function checkArchiveNavigation(context, errors) {
       check(await toggle.isVisible() === compact, `${width}px uses the expected navigation layout`);
       const menu = page.locator(compact ? '#sidebar-menus' : '#nav');
       const labels = await menu.locator('.menus_items > .menus_item > .site-page').allTextContents();
-      check(labels.map(label => label.trim()).join('、') === '主页、文章、项目、笔记、探索、生活、讨论、更多、账号' &&
+      check(labels.map(label => label.trim()).join('、') === '文章、探索、讨论、更多、账号' &&
         await menu.locator('.menus_item_child li:has(a[href*=travellings]) + li a[href="/link/"]').count() === 1,
         `${width}px keeps Travelling before friend links`);
+      check(await page.locator('#blog-info .nav-site-title[href="/"]').count() === 1 &&
+        await menu.locator('.menus_item_child a[href="/notes/"], .menus_item_child a[href="/rate/"], .menus_item_child a[href="/now/"]').count() === 3,
+        width + 'px keeps home, notes, reviews and Now accessible');
+      if (!compact) check(await page.locator('#menus').evaluate(el => el.offsetWidth < 420), 'compact navigation width');
       const archive = menu.locator('a[href="/archives/"]');
       const desktopGroup = menu.locator('.menus_item', { has:page.locator('a[href="/archives/"]') }).locator('.site-page.group');
       check(await archive.count() === 1, `${width}px has a single archive link in its navigation`);
@@ -178,7 +186,7 @@ async function checkArchiveNavigation(context, errors) {
         await toggle.click();
         await archive.click();
       } else if (keyboard) {
-        await menu.locator('a.site-page[href="/"]').focus();
+        await menu.locator('#search-button > .search').focus();
         await page.keyboard.press('Tab');
         check(await desktopGroup.evaluate(el => document.activeElement === el), 'keyboard focus opens the desktop collection menu');
         await page.keyboard.press('Tab');
