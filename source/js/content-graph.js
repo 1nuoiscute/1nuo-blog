@@ -8,7 +8,7 @@
 
   // Single source of truth for type colours: used for dots and legend swatches.
   // Mid-tone values keep >=3:1 contrast on both the light and dark surfaces.
-  var KIND_COLOR = { '文章': '#cf5f91', '笔记': '#4f7fc4', '探索': '#2fa87a', '评测': '#e08a2e', '页面': '#8b7f96' };
+  var KIND_COLOR = { '文章': '#c85286', '笔记': '#5b84c4', '探索': '#34a382', '评测': '#d98a3c', '页面': '#8f8199' };
   var KIND_ORDER = ['文章', '笔记', '探索', '评测', '页面'];
 
   function escapeHtml(value) {

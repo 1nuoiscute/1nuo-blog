@@ -12,7 +12,8 @@
 #article-container .nd-heading h1 { padding: 0; margin: 0; font-size: 32px; line-height: 1.4; letter-spacing: .02em; color: var(--account-ink); }
 .nd-heading { display: flex; align-items: center; justify-content: space-between; gap: 24px; margin-bottom: 32px; }
 #article-container .nd-heading p { margin: 8px 0 0; color: var(--account-muted); font-size: 14px; }
-.nuo-discuss .nd-primary { background: #ae4778; color: #fff; padding: 11px 19px; flex-shrink: 0; font-weight: 600; }
+.nuo-discuss .nd-primary { background: var(--account-accent); color: var(--account-surface); padding: 10px 18px; border-radius: 10px; flex-shrink: 0; font-weight: 600; transition: filter .18s ease, transform .18s ease; }
+.nuo-discuss .nd-primary:hover:enabled { filter: brightness(.95); transform: translateY(-1px); }
 .nd-toolbar { display: flex; gap: 12px; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--account-line); padding-bottom: 13px; }
 .nd-categories, .nd-views { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; }
 .nd-categories button { font-weight: 600; }
@@ -45,7 +46,7 @@
 .nd-editor select { width: auto; min-width: 150px; }
 .nd-editor textarea { resize: vertical; min-height: 220px; }
 .nd-editor label.nd-bot-invite { display: flex; align-items: center; gap: 9px; margin: 18px 0 0; font-size: 13px; font-weight: 400; cursor: pointer; }
-.nd-editor .nd-bot-invite input { display: inline-block; width: 16px; height: 16px; padding: 0; accent-color: #ae4778; }
+.nd-editor .nd-bot-invite input { display: inline-block; width: 16px; height: 16px; padding: 0; accent-color: var(--account-accent); }
 #article-container .nd-bot-invite img { width: 28px; height: 28px; border-radius: 50%; margin: 0; }
 .nd-bot-invite span { padding: 1px 5px; background: var(--account-tint); color: var(--account-accent); border-radius: 4px; font-size: 10px; }
 .nd-editor-tabs { display: flex; align-items: center; gap: 8px; margin: 22px 0 10px; }

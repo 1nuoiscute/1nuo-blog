@@ -1,111 +1,121 @@
-if((navigator.userAgent.match(/(phone|pad|pod|iPhone|iPod|ios|iPad|Android|Mobile|BlackBerry|IEMobile|MQQBrowser|JUC|Fennec|wOSBrowser|BrowserNG|WebOS|Symbian|Windows Phone)/i)) || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
-  // 移动端不显示
-}
-else{
-  const snowCanvas = document.createElement('canvas');
+(function () {
+  'use strict';
+
+  var isMobile = /phone|pad|pod|iPhone|iPod|ios|iPad|Android|Mobile|BlackBerry|IEMobile|MQQBrowser|JUC|Fennec|wOSBrowser|BrowserNG|WebOS|Symbian|Windows Phone/i.test(navigator.userAgent);
+  var prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (isMobile || prefersReduced) return;
+
+  var snowCanvas = document.createElement('canvas');
   snowCanvas.id = 'snow';
-  snowCanvas.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;z-index:100;pointer-events:none';
+  snowCanvas.setAttribute('aria-hidden', 'true');
+  snowCanvas.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none';
   document.body.appendChild(snowCanvas);
 
-  window && (()=>{
-    let e = {
-        flakeCount: 35,
-        minDist: 150,
-        color: "255, 255, 255",
-        size: 2,
-        speed: .5,
-        opacity: .2,
-        stepsize: .5
-    };
-    const t = window.requestAnimationFrame || window.mozRequestAnimationFrame || window.webkitRequestAnimationFrame || window.msRequestAnimationFrame || function(e) {
-        window.setTimeout(e, 1e3 / 60)
-    }
-    ;
-    window.requestAnimationFrame = t;
-    const i = document.getElementById("snow"), 
-    n = i.getContext("2d"), 
-    o = e.flakeCount;
-    let a = -100, 
-    d = -100, 
-    s = [];
-    i.width = window.innerWidth,
-    i.height = window.innerHeight;
-    const h = ()=>{
-        n.clearRect(0, 0, i.width, i.height);
-        const r = e.minDist;
-        for (let t = 0; t < o; t++) {
-            let o = s[t];
-            const h = a, 
-            w = d, 
-            m = o.x, 
-            c = o.y, 
-            p = Math.sqrt((h - m) * (h - m) + (w - c) * (w - c));
-            if (p < r) {
-                const e = (h - m) / p, 
-                t = (w - c) / p, 
-                i = r / (p * p) / 2;
-                o.velX -= i * e,
-                o.velY -= i * t
-            } else
-                o.velX *= .98,
-                o.velY < o.speed && o.speed - o.velY > .01 && (o.velY += .01 * (o.speed - o.velY)),
-                o.velX += Math.cos(o.step += .05) * o.stepSize;
-            n.fillStyle = "rgba(" + e.color + ", " + o.opacity + ")",
-            o.y += o.velY,
-            o.x += o.velX,
-            (o.y >= i.height || o.y <= 0) && l(o),
-            (o.x >= i.width || o.x <= 0) && l(o),
-            n.beginPath(),
-            n.arc(o.x, o.y, o.size, 0, 2 * Math.PI),
-            n.fill()
-        }
-        t(h)
-    }
-      , l = e=>{
-        e.x = Math.floor(Math.random() * i.width),
-        e.y = 0,
-        e.size = 3 * Math.random() + 2,
-        e.speed = 1 * Math.random() + .5,
-        e.velY = e.speed,
-        e.velX = 0,
-        e.opacity = .5 * Math.random() + .3
-    }
-    ;
-    document.addEventListener("mousemove", (e=>{
-        a = e.clientX,
-        d = e.clientY
-    }
-    )),
-    window.addEventListener("resize", (()=>{
-        i.width = window.innerWidth,
-        i.height = window.innerHeight
-    }
-    )),
-    (()=>{
-        for (let t = 0; t < o; t++) {
-            const t = Math.floor(Math.random() * i.width)
-              , n = Math.floor(Math.random() * i.height)
-              , o = 3 * Math.random() + e.size
-              , a = 1 * Math.random() + e.speed
-              , d = .5 * Math.random() + e.opacity;
-            s.push({
-                speed: a,
-                velX: 0,
-                velY: a,
-                x: t,
-                y: n,
-                size: o,
-                stepSize: Math.random() / 30 * e.stepsize,
-                step: 0,
-                angle: 180,
-                opacity: d
-            })
-        }
-        h()
-    }
-    )()
+  var ctx = snowCanvas.getContext('2d');
+  if (!ctx) return;
+
+  var flakeCount = 24;
+  var minDist = 140;
+  var pointerX = -200;
+  var pointerY = -200;
+  var flakes = [];
+  var rafId = 0;
+
+  function resize() {
+    snowCanvas.width = window.innerWidth;
+    snowCanvas.height = window.innerHeight;
   }
-  )();
-}
 
+  function isDark() {
+    return document.documentElement.getAttribute('data-theme') === 'dark';
+  }
 
+  function resetFlake(flake, randomY) {
+    flake.x = Math.random() * snowCanvas.width;
+    flake.y = randomY ? Math.random() * snowCanvas.height : -6;
+    flake.size = 1.2 + Math.random() * 1.6;
+    flake.speed = 0.35 + Math.random() * 0.55;
+    flake.velX = 0;
+    flake.velY = flake.speed;
+    flake.step = Math.random() * Math.PI * 2;
+    flake.stepSize = 0.01 + Math.random() * 0.015;
+    flake.baseOpacity = 0.14 + Math.random() * 0.18;
+  }
+
+  resize();
+  for (var i = 0; i < flakeCount; i++) {
+    var flake = {};
+    resetFlake(flake, true);
+    flakes.push(flake);
+  }
+
+  function draw() {
+    if (document.hidden || document.body.classList.contains('nuo-reading-mode')) {
+      rafId = 0;
+      return;
+    }
+
+    ctx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+    var dark = isDark();
+    var rgb = dark ? '244, 196, 220' : '255, 255, 255';
+    var opacityScale = dark ? 0.42 : 0.9;
+
+    for (var j = 0; j < flakeCount; j++) {
+      var f = flakes[j];
+      var dx = pointerX - f.x;
+      var dy = pointerY - f.y;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+
+      if (dist > 0 && dist < minDist) {
+        var force = minDist / (dist * dist) * 0.45;
+        f.velX -= force * (dx / dist);
+        f.velY -= force * (dy / dist);
+      } else {
+        f.velX *= 0.98;
+        if (f.velY < f.speed && f.speed - f.velY > 0.01) {
+          f.velY += 0.01 * (f.speed - f.velY);
+        }
+        f.step += f.stepSize;
+        f.velX += Math.cos(f.step) * 0.04;
+      }
+
+      f.x += f.velX;
+      f.y += f.velY;
+
+      if (f.y > snowCanvas.height + 6 || f.x < -10 || f.x > snowCanvas.width + 10) {
+        resetFlake(f, false);
+      }
+
+      ctx.fillStyle = 'rgba(' + rgb + ', ' + (f.baseOpacity * opacityScale).toFixed(3) + ')';
+      ctx.beginPath();
+      ctx.arc(f.x, f.y, f.size, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    rafId = window.requestAnimationFrame(draw);
+  }
+
+  function ensureRunning() {
+    if (!rafId && !document.hidden) {
+      rafId = window.requestAnimationFrame(draw);
+    }
+  }
+
+  document.addEventListener('mousemove', function (event) {
+    pointerX = event.clientX;
+    pointerY = event.clientY;
+  }, { passive: true });
+
+  window.addEventListener('resize', resize, { passive: true });
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden) ensureRunning();
+  });
+
+  if (window.MutationObserver) {
+    new MutationObserver(function () {
+      if (!document.body.classList.contains('nuo-reading-mode')) ensureRunning();
+    }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  ensureRunning();
+})();

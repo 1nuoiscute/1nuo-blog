@@ -130,7 +130,8 @@
     }
     if (readButton) {
       var done = isRead(currentInfo.path);
-      readButton.textContent = done ? '✓ 已读' : '○ 标记已读';
+      readButton.textContent = done ? '✓ 已读' : '○ 已读';
+      readButton.title = done ? '取消已读标记' : '标记为已读';
       readButton.classList.toggle('is-active', done);
       readButton.setAttribute('aria-pressed', done ? 'true' : 'false');
     }
@@ -156,7 +157,8 @@
     document.body.classList.toggle('nuo-reading-mode', enabled);
     var button = document.querySelector('.nuo-content-tools [data-action="reading-mode"]');
     if (button) {
-      button.textContent = enabled ? '☰ 退出阅读模式' : '☰ 阅读模式';
+      button.textContent = enabled ? '✕ 退出阅读' : '☰ 阅读模式';
+      button.title = enabled ? '退出阅读模式 (Esc)' : '进入沉浸阅读模式';
       button.classList.toggle('is-active', enabled);
       button.setAttribute('aria-pressed', enabled ? 'true' : 'false');
     }
@@ -324,32 +326,32 @@
     context.fillStyle = 'rgba(255, 255, 255, .72)';
     roundedRect(context, 770, 70, 350, 490, 24); context.fill();
     // Use a quiet abstract motif instead of a large logo competing with the title.
-    context.strokeStyle = 'rgba(207, 95, 145, .28)';
+    context.strokeStyle = 'rgba(200, 82, 134, .28)';
     context.lineWidth = 2;
     [145, 205, 265].forEach(function (offset) {
       context.beginPath();
       context.arc(945, 315, offset, Math.PI * .12, Math.PI * .88);
       context.stroke();
     });
-    context.fillStyle = '#cf5f91';
-    context.globalAlpha = .7;
+    context.fillStyle = '#c85286';
+    context.globalAlpha = .72;
     context.beginPath(); context.arc(945, 315, 8, 0, Math.PI * 2); context.fill();
     context.globalAlpha = 1;
-    context.fillStyle = '#a58b96';
-    context.font = '600 18px "DM Sans", "Microsoft YaHei", sans-serif';
+    context.fillStyle = '#7d6d76';
+    context.font = '600 18px "PingFang SC", "Microsoft YaHei", sans-serif';
     context.fillText('DIGITAL GARDEN', 852, 505);
 
-    context.fillStyle = '#7a5264';
-    context.font = '600 28px "DM Sans", "Microsoft YaHei", sans-serif';
+    context.fillStyle = '#c85286';
+    context.font = '600 28px "PingFang SC", "Microsoft YaHei", sans-serif';
     context.fillText('1nuo.me', 82, 92);
-    context.fillStyle = '#3d2934';
-    context.font = '700 54px "DM Sans", "Microsoft YaHei", sans-serif';
+    context.fillStyle = '#231d22';
+    context.font = '700 54px "PingFang SC", "Microsoft YaHei", sans-serif';
     wrapText(context, info.title, 82, 205, 610, 72, 3);
-    context.fillStyle = '#856b77';
-    context.font = '400 25px "DM Sans", "Microsoft YaHei", sans-serif';
+    context.fillStyle = '#4a3f46';
+    context.font = '400 25px "PingFang SC", "Microsoft YaHei", sans-serif';
     wrapText(context, info.description || '在 1nuo 的数字花园里留下一个坐标。', 82, 430, 610, 38, 3);
-    context.fillStyle = '#a58b96';
-    context.font = '400 22px "DM Sans", "Microsoft YaHei", sans-serif';
+    context.fillStyle = '#7d6d76';
+    context.font = '400 22px "PingFang SC", "Microsoft YaHei", sans-serif';
     context.fillText(info.kind + '  ·  ' + info.path, 82, 550);
     return canvas.toDataURL('image/png');
   }
@@ -453,18 +455,23 @@
     var toolbar = document.createElement('div');
     toolbar.className = 'nuo-content-tools';
     toolbar.setAttribute('aria-label', '页面工具');
-    toolbar.appendChild(makeButton('🎲 随机漫游', 'wander'));
-    toolbar.appendChild(makeButton('▣ 分享卡片', 'share'));
     toolbar.appendChild(makeButton('♡ 收藏', 'bookmark'));
-    toolbar.appendChild(makeButton('○ 标记已读', 'read'));
+    toolbar.appendChild(makeButton('○ 已读', 'read'));
     if (canRead) {
       toolbar.appendChild(makeButton('☰ 阅读模式', 'reading-mode'));
-      toolbar.appendChild(makeButton('A−', 'font-smaller', 'nuo-tool-small'));
-      toolbar.appendChild(makeButton('A＋', 'font-larger', 'nuo-tool-small'));
+      var smallerBtn = makeButton('A−', 'font-smaller', 'nuo-tool-small');
+      smallerBtn.title = '缩小字号';
+      var largerBtn = makeButton('A＋', 'font-larger', 'nuo-tool-small');
+      largerBtn.title = '放大字号';
+      toolbar.appendChild(smallerBtn);
+      toolbar.appendChild(largerBtn);
     }
     var spacer = document.createElement('span'); spacer.className = 'nuo-tool-spacer'; toolbar.appendChild(spacer);
-    var graphLink = document.createElement('a'); graphLink.className = 'nuo-tool-link'; graphLink.href = '/graph/'; graphLink.textContent = '内容地图'; toolbar.appendChild(graphLink);
-    var link = document.createElement('a'); link.className = 'nuo-tool-link'; link.href = '/favorites/'; link.textContent = '书架'; toolbar.appendChild(link);
+    var shareBtn = makeButton('▣ 分享', 'share'); shareBtn.title = '生成分享卡片'; toolbar.appendChild(shareBtn);
+    var wanderBtn = makeButton('🎲 漫游', 'wander'); wanderBtn.title = '随机漫游到站内其他页面'; toolbar.appendChild(wanderBtn);
+    var divider = document.createElement('span'); divider.className = 'nuo-tool-divider'; divider.setAttribute('aria-hidden', 'true'); toolbar.appendChild(divider);
+    var graphLink = document.createElement('a'); graphLink.className = 'nuo-tool-link'; graphLink.href = '/graph/'; graphLink.textContent = '地图'; graphLink.title = '内容地图'; graphLink.setAttribute('aria-label', '内容地图'); toolbar.appendChild(graphLink);
+    var link = document.createElement('a'); link.className = 'nuo-tool-link'; link.href = '/favorites/'; link.textContent = '书架'; link.title = '我的书架'; toolbar.appendChild(link);
     toolbar.addEventListener('click', function (event) {
       var action = event.target.dataset.action;
       var state = readingMode();
