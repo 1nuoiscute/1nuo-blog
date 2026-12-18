@@ -8,31 +8,55 @@
   gap: 14px
 
   .garden-words
-    --paper: #d6f2e5
-    --ink: #245d54
+    --paper: linear-gradient(155deg, rgba(226, 247, 238, .86) 0%, rgba(244, 252, 248, .92) 100%)
+    --paper-border: rgba(52, 163, 130, .20)
+    --ink: #1e594c
+    --dark-paper: rgba(52, 163, 130, .13)
+    --dark-ink: #b9f0dc
+
   .garden-trip
-    --paper: #dceffc
-    --ink: #26557b
+    --paper: linear-gradient(155deg, rgba(226, 242, 253, .86) 0%, rgba(244, 249, 255, .92) 100%)
+    --paper-border: rgba(91, 132, 196, .20)
+    --ink: #244f75
+    --dark-paper: rgba(91, 132, 196, .14)
+    --dark-ink: #c2dff8
+
   .garden-book
-    --paper: #f7e4df
-    --ink: #83454e
+    --paper: linear-gradient(155deg, rgba(252, 234, 242, .88) 0%, rgba(254, 246, 250, .94) 100%)
+    --paper-border: rgba(200, 82, 134, .20)
+    --ink: #7d3855
+    --dark-paper: rgba(243, 163, 199, .13)
+    --dark-ink: #f7cde0
 
   a
-    @extend .cardHover
     display: flex
     align-items: center
     flex-direction: column
-    padding: 16px 8px
+    padding: 18px 12px 16px
     text-align: center
+    border-radius: var(--nuo-radius, 16px)
+    border: 1px solid var(--paper-border)
     background: var(--paper)
     color: var(--ink)
+    box-shadow: var(--nuo-shadow-sm, 0 2px 10px rgba(45, 24, 36, .04))
     line-height: 1.6
+    text-decoration: none
+    transition: transform .26s var(--nuo-ease, cubic-bezier(.16, 1, .3, 1)), box-shadow .26s var(--nuo-ease, cubic-bezier(.16, 1, .3, 1)), border-color .26s var(--nuo-ease, cubic-bezier(.16, 1, .3, 1))
+
+    &:hover
+      transform: translateY(-3px)
+      box-shadow: var(--nuo-shadow-hover, 0 16px 38px rgba(178, 64, 115, .10))
+      text-decoration: none
 
   svg
     flex: none
-    width: 92px
-    height: 74px
-    margin-bottom: 6px
+    width: 88px
+    height: 70px
+    margin-bottom: 8px
+    transition: transform .3s var(--nuo-ease, cubic-bezier(.16, 1, .3, 1))
+
+  a:hover svg
+    transform: translateY(-2px) scale(1.03)
 
   div
     min-width: 0
@@ -45,65 +69,106 @@
     text-overflow: ellipsis
 
   strong
-    font: bold 20px/1.65 'Songti SC', 'SimSun', serif
-    letter-spacing: 1px
+    font-family: var(--nuo-sans, inherit)
+    font-size: 17px
+    font-weight: 650
+    line-height: 1.5
+    letter-spacing: -.015em
 
   span
-    font-size: 13px
+    margin-top: 2px
+    font-size: 12.5px
+    opacity: .84
 
   @media (max-width: 700px)
     grid-auto-flow: row
-    gap: 8px
+    gap: 10px
 
     a
       flex-direction: row
-      padding: 10px 14px
+      padding: 12px 14px
       text-align: left
 
     svg
-      width: 64px
-      height: 52px
-      margin: 0 16px 0 0
+      width: 60px
+      height: 48px
+      margin: 0 14px 0 0
 
     strong
-      font-size: 18px
+      font-size: 16px
 
 [data-theme='dark'] .garden-picks a
-  background: unquote('color-mix(in srgb, var(--ink) 44%, #13151b)')
-  color: var(--paper)
+  background: var(--dark-paper)
+  border-color: var(--nuo-line, rgba(244, 176, 207, .14))
+  color: var(--dark-ink)
 
   svg
-    color: var(--ink)
+    color: var(--dark-ink)
 
 .garden-now
-  @extend .cardHover
   display: grid
   grid-template-columns: 1fr auto
   align-items: center
+  gap: 4px 12px
   margin-bottom: 14px
-  padding: 12px 20px
-  color: var(--font-color)
+  padding: 14px 20px
+  border-radius: var(--nuo-radius, 16px)
+  border: 1px solid var(--nuo-line, rgba(176, 128, 152, .20))
+  background: var(--nuo-surface-glass, rgba(255, 255, 255, .82))
+  backdrop-filter: blur(12px)
+  -webkit-backdrop-filter: blur(12px)
+  box-shadow: var(--nuo-shadow-sm, 0 2px 10px rgba(45, 24, 36, .04))
+  color: var(--nuo-body, var(--font-color))
+  text-decoration: none
+  transition: transform .24s var(--nuo-ease, cubic-bezier(.16, 1, .3, 1)), border-color .24s var(--nuo-ease, cubic-bezier(.16, 1, .3, 1)), box-shadow .24s var(--nuo-ease, cubic-bezier(.16, 1, .3, 1))
+
+  &:hover
+    transform: translateY(-2px)
+    border-color: var(--nuo-line-strong, rgba(176, 128, 152, .34))
+    box-shadow: var(--nuo-shadow, 0 10px 30px rgba(45, 24, 36, .06))
+    text-decoration: none
+
+  strong
+    color: var(--nuo-ink, var(--font-color))
+    font-weight: 650
 
   span
     grid-column: unquote('1 / -1')
     overflow: hidden
     text-overflow: ellipsis
     white-space: nowrap
+    font-size: 13.5px
+    color: var(--nuo-muted, var(--font-color))
 
   time
-    font-size: 13px
+    padding: 2px 9px
+    border-radius: 999px
+    background: var(--nuo-accent-soft, rgba(200, 82, 134, .09))
+    color: var(--nuo-accent, #c85286)
+    font-size: 12px
+    font-weight: 600
+    font-variant-numeric: tabular-nums
 
 .garden-updates a
   display: block
-  padding: 8px 0
-  color: var(--font-color)
+  padding: 10px 4px
+  color: var(--nuo-body, var(--font-color))
   line-height: 1.6
+  text-decoration: none
+  transition: color .2s var(--nuo-ease, cubic-bezier(.16, 1, .3, 1))
 
   & + a
-    border-top: 1px dashed var(--light-grey)
+    border-top: 1px solid var(--nuo-line, rgba(176, 128, 152, .16))
 
-  small, span
+  &:hover
+    color: var(--nuo-accent, #c85286)
+    text-decoration: none
+
+  small
     display: block
+    color: var(--nuo-muted, var(--font-color))
+    font-size: 11.5px
+    margin-bottom: 2px
 
   span
     display: -webkit-box
@@ -111,35 +176,56 @@
     -webkit-line-clamp: 2
     -webkit-box-orient: vertical
     overflow-wrap: anywhere
+    font-size: 13.5px
+    font-weight: 500
 
 .garden-journal
   summary
     cursor: pointer
-    padding: 12px 0
+    padding: 12px 14px
+    border-radius: 12px
+    color: var(--nuo-ink, var(--font-color))
+    font-weight: 600
+    transition: background-color .2s var(--nuo-ease, cubic-bezier(.16, 1, .3, 1)), color .2s var(--nuo-ease, cubic-bezier(.16, 1, .3, 1))
+
+    &:hover
+      background: var(--nuo-accent-soft, rgba(200, 82, 134, .09))
+      color: var(--nuo-accent, #c85286)
 
   details
-    border-top: 1px solid var(--light-grey)
+    margin-top: 10px
+    padding-top: 8px
+    border-top: 1px solid var(--nuo-line, rgba(176, 128, 152, .20))
 
 .garden-entry
-  padding-bottom: 16px
+  padding: 16px 0 18px
+
+  & + .garden-entry
+    border-top: 1px solid var(--nuo-line, rgba(176, 128, 152, .16))
 
   p
     display: flex
-    gap: 18px
+    gap: 16px
+    margin: 10px 0
+    line-height: 1.85
     overflow-wrap: anywhere
 
   b
     flex: none
+    min-width: 3.2em
+    color: var(--nuo-accent, #c85286)
+    font-weight: 600
+
+  @media (max-width: 600px)
+    p
+      gap: 12px
+      font-size: 14.5px
 
 .garden-home a, .garden-updates a, .garden-journal a
   &:focus-visible
-    outline: 3px solid var(--theme-color)
+    outline: 2px solid var(--nuo-accent, var(--theme-color))
     outline-offset: 3px
 
-  &:hover
-    text-decoration: underline
-    text-underline-offset: 4px
-
 @media (prefers-reduced-motion: reduce)
-  .garden-home a
+  .garden-home a, .garden-picks svg, .garden-now, .garden-updates a, .garden-journal summary
     transition: none

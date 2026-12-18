@@ -731,6 +731,7 @@
   }
 
   window.NuoContentGraph = { boot: boot };
-  document.addEventListener('DOMContentLoaded', boot);
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
   document.addEventListener('pjax:complete', boot);
 })();

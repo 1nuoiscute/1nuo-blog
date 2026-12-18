@@ -57,6 +57,7 @@
     const next=state.user?.id||null;if(next===actorId)return;actorId=next;reads.clear();
     for(const [host,record] of hosts){if(!host.isConnected){hosts.delete(host);continue;}record.following=false;refreshFollow(host,record);}
   });
+  document.dispatchEvent(new Event('nuo:community-ready'));
   function boot(){
     if(cleanup)cleanup();cleanup=null;const generation=++epoch;
     for(const host of hosts.keys())if(!host.isConnected)hosts.delete(host);

@@ -410,6 +410,73 @@ async function checkCompactDrawer(context, errors) {
   } finally { await page.close(); }
 }
 
+async function checkMobileThemes(context, errors) {
+  const page = await context.newPage();
+  page.on('pageerror', e => errors.push(e.message));
+  try {
+    await page.setViewportSize({ width:390, height:844 });
+    for (const [route, selector] of [
+      ['/', '.garden-home'], ['/projects/', '.showroom'],
+      ['/now/', '.garden-journal'], ['/explore/', '[data-explore-root]']
+    ]) {
+      await page.goto(base + route);
+      await page.locator(selector).waitFor();
+      await page.evaluate(() => document.fonts.ready);
+      // The homepage banner alone fills the first viewport.
+      await page.locator(selector).evaluate(el => el.scrollIntoView({ block:'start', behavior:'instant' }));
+      const initial = await page.locator('html').getAttribute('data-theme');
+      const palettes = {};
+      for (const mode of [initial === 'dark' ? 'light' : 'dark', initial]) {
+        await page.locator('#darkmode').evaluate(button => button.click());
+        await page.waitForFunction(theme => document.documentElement.dataset.theme === theme, mode);
+        await page.screenshot({
+          path:'test-results/' + (route.split('/')[1] || 'home') + '-390-' + mode + '.png',
+          animations:'disabled'
+        });
+        const state = await page.locator(selector).evaluate(el => ({
+          width: document.documentElement.scrollWidth,
+          visible: el.getBoundingClientRect().height > 0,
+          background: getComputedStyle(document.body).backgroundColor,
+          color: getComputedStyle(el).color
+        }));
+        check(state.visible && state.width <= 390, `${route} ${mode} fits 390px (actual ${state.width}px)`);
+        palettes[mode] = [state.background, state.color].join('/');
+      }
+      check(palettes.light !== palettes.dark, route + ' switches rendered theme colours');
+      check(!await page.locator('script[src*="/js/nuo-community.js"], script[src*="/js/nuo-discuss.js"], script[src*="/js/content-graph.js"]').count(),
+        route + ' skips optional clients');
+    }
+  } finally { await page.close(); }
+}
+
+async function checkLazyClients(context, errors) {
+  const page = await context.newPage();
+  page.on('pageerror', e => errors.push(e.message));
+  try {
+    await page.goto(base + '/');
+    const version = await page.locator('script[src^="/js/nuo-lazy.js"]').evaluate(el => new URL(el.src).search);
+    check(/^\?v=[a-f0-9]{10}$/.test(version), 'loader carries the generated asset hash');
+    await page.evaluate(() => { window.lazyTest = true; });
+    for (const [route, selector] of [
+      [octoberUpdate, '[data-nuo-comments] [data-community-follow]'],
+      ['/account/', '[data-account-community] a[href="/activity/"]'],
+      ['/discuss/', '[data-nuo-discuss]'],
+      ['/graph/', '[data-graph-canvas] > svg'],
+      [octoberUpdate, '[data-nuo-comments] [data-community-follow]']
+    ]) {
+      await page.evaluate(url => window.pjax.loadUrl(url), base + route);
+      await page.waitForURL(base + route);
+      await page.locator(selector).waitFor({ state:'attached' });
+      check(await page.evaluate(() => window.lazyTest), route + ' mounts via PJAX without reload');
+    }
+    for (const name of ['nuo-community','nuo-discuss','content-graph']) {
+      const scripts = page.locator('script[src^="/js/' + name + '.js"]');
+      check(await scripts.count() === 1 && await scripts.getAttribute('src') === '/js/' + name + '.js' + version,
+        name + ' loaded once with the same asset hash');
+    }
+  } finally { await page.close(); }
+}
+
 async function main() {
   const browser = await chromium.launch({ ...(process.env.BROWSER_CHANNEL ? { channel: process.env.BROWSER_CHANNEL } : {}), headless: true });
   try {
@@ -445,6 +512,8 @@ async function main() {
     const page = await context.newPage();
     const errors = [];
     page.on('pageerror', e => errors.push(e.message));
+    await checkLazyClients(context, errors);
+    await checkMobileThemes(context, errors);
     await checkProjects(context, errors);
     await checkGarden(context);
     await checkArchiveNavigation(context, errors);

@@ -1,35 +1,43 @@
 .showroom
-  color: var(--font-color)
-  padding: 0 10px 28px
+  color: var(--nuo-body, var(--font-color))
+  padding: 6px 10px 36px
+  max-width: 1040px
+  margin: 0 auto
 
   header, .exhibit-meta
     display: flex
     align-items: center
     justify-content: space-between
-    gap: 8px
+    gap: 10px
 
   h2, h3
-    color: var(--text-highlight-color)
-    font-family: 'Songti SC', 'SimSun', serif
-    line-height: 1.3
+    color: var(--nuo-ink, var(--text-highlight-color))
+    font-family: var(--nuo-sans, inherit)
+    font-weight: 700
+    line-height: 1.35
+    letter-spacing: -.02em
     margin: 0
 
   h2
-    font-size: 32px
-    letter-spacing: 2px
+    font-size: clamp(24px, 3.2vw, 30px)
 
   h3
-    font-size: 24px
-    margin: 8px 0 12px
+    font-size: 20px
+    font-weight: 650
+    margin: 8px 0 10px
 
   fieldset
-    display: flex
+    display: inline-flex
     flex-wrap: wrap
     justify-content: flex-start
-    gap: 4px 10px
-    margin: 20px 0
-    padding: 0
-    border: 0
+    gap: 5px
+    margin: 22px 0 24px
+    padding: 5px
+    border: 1px solid var(--nuo-line, rgba(176, 128, 152, .20))
+    border-radius: 999px
+    background: var(--nuo-surface-glass, rgba(255, 255, 255, .78))
+    backdrop-filter: blur(12px)
+    -webkit-backdrop-filter: blur(12px)
     min-width: 0
 
   legend, input
@@ -42,86 +50,108 @@
     position: relative
 
     span
-      display: inline-block
-      padding: 7px 12px
-      line-height: 28px
+      display: inline-flex
+      align-items: center
+      justify-content: center
+      min-height: 34px
+      padding: 0 16px
       cursor: pointer
-      border-radius: 8px
-      font-weight: 600
+      border-radius: 999px
+      color: var(--nuo-muted, var(--font-color))
+      font-size: 13.5px
+      font-weight: 500
+      transition: background-color .2s var(--nuo-ease, cubic-bezier(.16, 1, .3, 1)), color .2s var(--nuo-ease, cubic-bezier(.16, 1, .3, 1))
 
     em
       display: none
       font-style: normal
 
     input:checked + span
-      background: #28495a
-      color: white
+      background: var(--nuo-accent, #c85286)
+      color: var(--nuo-surface, #ffffff)
+      font-weight: 600
 
     input:focus-visible + span
-      outline: 3px solid #e97f95
+      outline: 2px solid var(--nuo-accent, #c85286)
       outline-offset: 2px
 
   .exhibits
     display: grid
     grid-template-columns: repeat(2, minmax(0, 1fr))
-    gap: 22px
+    gap: 20px
 
   article
     display: flex
     flex-direction: column
-    background: var(--card-bg)
-    box-shadow: var(--card-box-shadow)
-    border-radius: 12px
+    border: 1px solid var(--nuo-line, rgba(176, 128, 152, .20))
+    background: var(--nuo-surface-glass, rgba(255, 255, 255, .82))
+    backdrop-filter: blur(14px)
+    -webkit-backdrop-filter: blur(14px)
+    box-shadow: var(--nuo-shadow-sm, 0 2px 10px rgba(45, 24, 36, .04))
+    border-radius: var(--nuo-radius, 16px)
     overflow: hidden
     scroll-margin-top: 80px
+    transition: transform .26s var(--nuo-ease, cubic-bezier(.16, 1, .3, 1)), box-shadow .26s var(--nuo-ease, cubic-bezier(.16, 1, .3, 1)), border-color .26s var(--nuo-ease, cubic-bezier(.16, 1, .3, 1))
+
+    &:hover
+      transform: translateY(-3px)
+      border-color: var(--nuo-line-strong, rgba(176, 128, 152, .34))
+      box-shadow: var(--nuo-shadow-hover, 0 16px 38px rgba(178, 64, 115, .10))
 
   .exhibit-info
     display: flex
     flex: 1
     flex-direction: column
-    padding: 22px 26px 14px
+    padding: 20px 24px 16px
     overflow-wrap: anywhere
 
   .exhibit-meta, .exhibit-tech
-    font-size: 13px
-    color: var(--font-color)
-    opacity: .86
+    font-size: 12.5px
+    color: var(--nuo-muted, var(--font-color))
 
   .exhibit-meta
     flex-wrap: wrap
 
   p
     margin: 0 0 14px
-    line-height: 1.9
-    font-size: 15px
+    line-height: 1.8
+    font-size: 14.5px
+    color: var(--nuo-body, var(--font-color))
 
   .exhibit-tech
     margin-top: auto
+    padding-top: 6px
 
   .exhibit-links
     display: flex
     align-items: center
     flex-wrap: wrap
-    gap: 0 20px
-    margin-top: 6px
+    gap: 0 18px
+    margin-top: 4px
 
   a
-    font-weight: bold
+    font-weight: 600
+    font-size: 14px
     display: inline-flex
     align-items: center
-    min-height: 44px
-    color: #225d78
+    min-height: 40px
+    color: var(--nuo-accent, #c85286)
+    text-decoration: none
+    transition: color .2s var(--nuo-ease, cubic-bezier(.16, 1, .3, 1))
 
     &:hover
+      color: var(--nuo-accent-hover, #b24073)
       text-decoration: underline
       text-underline-offset: 4px
 
     &:focus-visible
-      outline: 3px solid #de7587
+      outline: 2px solid var(--nuo-accent, #c85286)
       outline-offset: 2px
+      border-radius: 6px
 
   .exhibit-art
-    background: #dceffc
+    background: linear-gradient(155deg, rgba(224, 240, 253, .85) 0%, rgba(242, 248, 255, .92) 100%)
+    border-bottom: 1px solid var(--nuo-line, rgba(176, 128, 152, .14))
     display: grid
     place-items: center
 
@@ -130,13 +160,13 @@
       height: 156px
 
   [data-field='hardware'] .exhibit-art
-    background: #d6f2e5
+    background: linear-gradient(155deg, rgba(222, 246, 236, .86) 0%, rgba(242, 252, 247, .92) 100%)
 
   [data-field='math'] .exhibit-art
-    background: #f9ead0
+    background: linear-gradient(155deg, rgba(252, 238, 214, .86) 0%, rgba(255, 248, 236, .92) 100%)
 
   [data-field='web'] .exhibit-art
-    background: #f7e4df
+    background: linear-gradient(155deg, rgba(252, 232, 241, .88) 0%, rgba(254, 245, 249, .94) 100%)
 
   #k230
     grid-column: 1 / -1
@@ -144,23 +174,30 @@
 
     .exhibit-art
       width: 42%
-      background-image: radial-gradient(#60978d55 1px, transparent 1px)
-      background-size: 16px 16px
+      border-bottom: 0
+      border-right: 1px solid var(--nuo-line, rgba(176, 128, 152, .14))
+      background-image: radial-gradient(rgba(52, 163, 130, .24) 1px, transparent 1px), linear-gradient(155deg, rgba(222, 246, 236, .86) 0%, rgba(242, 252, 247, .92) 100%)
+      background-size: 16px 16px, auto
 
     svg
       height: auto
 
     h3
-      font-size: 29px
+      font-size: 25px
 
   @media (max-width: 700px)
+    padding: 0 4px 28px
+
     .exhibits
       grid-template-columns: minmax(0, 1fr)
       gap: 16px
 
     fieldset
-      gap: 2px
-      margin: 12px 0
+      display: flex
+      border-radius: 16px
+      gap: 4px
+      margin: 14px 0 18px
+      padding: 5px
 
     label
       flex: 1
@@ -168,8 +205,9 @@
       span
         text-align: center
         width: 100%
-        padding: 8px 2px
-        font-size: 14px
+        min-height: 38px
+        padding: 0 4px
+        font-size: 13.5px
 
       b
         display: none
@@ -178,31 +216,43 @@
         display: inline
 
     .exhibit-info
-      padding: 18px 18px 10px
+      padding: 18px 18px 12px
 
     #k230
       flex-direction: column
 
       .exhibit-art
         width: 100%
+        border-right: 0
+        border-bottom: 1px solid var(--nuo-line, rgba(176, 128, 152, .14))
 
       svg
         height: 175px
         padding: 12px 0
 
       h3
-        font-size: 25px
+        font-size: 21px
 
 [data-theme='dark'] .showroom
-  a
-    color: #97d6f6
-
-  input:checked + span
-    background: #b6e4d8
-    color: #163d4c
-
   .exhibit-art
-    filter: brightness(.8)
+    background: rgba(91, 132, 196, .12)
+
+  [data-field='hardware'] .exhibit-art
+    background: rgba(52, 163, 130, .12)
+
+  [data-field='math'] .exhibit-art
+    background: rgba(217, 138, 60, .13)
+
+  [data-field='web'] .exhibit-art
+    background: rgba(243, 163, 199, .12)
+
+  #k230 .exhibit-art
+    background-image: radial-gradient(rgba(86, 204, 166, .18) 1px, transparent 1px)
+    background-size: 16px 16px
+
+@media (prefers-reduced-motion: reduce)
+  .showroom article, .showroom label span, .showroom a
+    transition: none
 
 @css {
   .showroom:has(input[value="hardware"]:checked) article:not([data-field="hardware"]),
@@ -215,6 +265,7 @@
     grid-column: 1 / -1;
   }
   .showroom label:has(input:not(:checked)):hover span {
-    background: var(--text-bg-hover);
+    background: var(--nuo-accent-soft, rgba(200, 82, 134, .09));
+    color: var(--nuo-accent, #c85286);
   }
 }

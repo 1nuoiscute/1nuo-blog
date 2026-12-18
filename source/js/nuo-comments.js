@@ -247,7 +247,15 @@
         if (signal.aborted || version !== fetchVersion) return;
         loadedItems = append ? [...new Map([...loadedItems, ...data.items].map(item => [item.id, item])).values()] : data.items;
         drawList();
-        if(!adminPage)window.NuoCommunity?.markRead(thread,Math.max(0,...loadedItems.filter(item=>item.state==='published').map(item=>item.floor||0)));
+        if (!adminPage) {
+          const floor = Math.max(0, ...loadedItems.filter(item => item.state === 'published').map(item => item.floor || 0));
+          // Comments can arrive before the lazy community client.
+          const markRead = () => {
+            if (!signal.aborted && version === fetchVersion) window.NuoCommunity?.markRead(thread, floor);
+          };
+          if (window.NuoCommunity) markRead();
+          else document.addEventListener('nuo:community-ready', markRead, { once: true, signal });
+        }
         next = data.next;
         if (more) more.hidden = !next;
         const count = query('[data-comments-count]');

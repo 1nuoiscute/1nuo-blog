@@ -25,7 +25,11 @@ jobs:
       - name: Validate tarot data
         run: npm run test:cards
       - name: Validate browser tools syntax
-        run: npm run test:tools
+        run: |
+          npm run test:tools
+          node --check source/js/nuo-lazy.js
+          node --check source/js/nuo-community.js
+          node --check source/js/content-graph.js
       - name: Validate maps and interaction regressions
         run: npm run test:map && npm run test:regression
       - name: Generate site

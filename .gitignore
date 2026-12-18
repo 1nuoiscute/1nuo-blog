@@ -11,5 +11,4 @@ test-results/
 .wrangler/
 .dev.vars*
 .env*
-
-tips.txt
+.codex-remote-attachments/
