@@ -8,7 +8,7 @@ if theme.aside.card_author.enable
     .site-data
       a(href=url_for(config.archive_dir) + '/')
         .headline= _p('aside.articles')
-        .length-num= site.posts.length
+        .length-num= archivePosts().length
       a(href=url_for(config.tag_dir) + '/')
         .headline= _p('aside.tags')
         .length-num= site.tags.length

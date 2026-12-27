@@ -7,7 +7,7 @@ if theme.aside.card_webinfo.enable
       if theme.aside.card_webinfo.post_count
         .webinfo-item
           .item-name= `${_p('aside.card_webinfo.article_name')} :`
-          .item-count= site.posts.length
+          .item-count= archivePosts().length
       if theme.aside.card_webinfo.runtime_date
         .webinfo-item
           .item-name= `${_p('aside.card_webinfo.runtime.name')} :`

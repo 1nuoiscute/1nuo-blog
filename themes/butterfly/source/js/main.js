@@ -26,34 +26,49 @@ document.addEventListener('DOMContentLoaded', () => {
   const sidebar = document.getElementById('sidebar-menus')
   const menuMask = document.getElementById('menu-mask')
   const mobileMenuButton = () => document.getElementById('toggle-menu')
+  let background = []
+  const menuControls = () => Array.from(sidebar.querySelectorAll('a[href], button, [tabindex="0"]'))
+    .filter(item => !item.closest('[inert]') && item.getClientRects().length && getComputedStyle(item).visibility === 'visible')
+
   const sidebarFn = {
-    open: event => {
+    open: () => {
       btf.overflowPaddingR.add()
-      menuMask.onanimationend = null
+      document.body.style.overflow = 'hidden'
       btf.animateIn(menuMask, 'to_show 0.5s')
       sidebar.inert = false
       sidebar.classList.add('open')
       mobileMenuButton().setAttribute('aria-expanded', 'true')
       mobileSidebarOpen = true
-      if (event.detail === 0) sidebar.querySelector('a[href]')?.focus({ preventScroll: true })
+      sidebar.scrollTop = 0
+      sidebar.querySelector('a[href]')?.focus({ preventScroll: true })
+      background = Array.from(document.body.children).filter(el =>
+        !el.contains(sidebar) && !el.inert && !el.matches('script, style, link'))
+      background.forEach(el => { el.inert = true })
     },
     close: (restoreFocus = false) => {
       if (!mobileSidebarOpen) return
 
+      mobileSidebarOpen = false
       btf.overflowPaddingR.remove()
-      menuMask.onanimationend = event => {
-        if (event.target !== menuMask) return
+      background.forEach(el => { el.inert = false })
+      background = []
+      menuMask.style.animation = 'to_hide 0.5s'
+      const finish = () => {
+        if (mobileSidebarOpen) return
         menuMask.style.display = ''
         menuMask.style.animation = ''
-        menuMask.onanimationend = null
       }
-      menuMask.style.animation = 'to_hide 0.5s'
+      const fade = menuMask.getAnimations().find(animation => animation.animationName === 'to_hide')
+      if (fade) fade.finished.then(finish, finish)
+      else finish()
       sidebar.inert = true
       sidebar.classList.remove('open')
       const toggle = mobileMenuButton()
       toggle?.setAttribute('aria-expanded', 'false')
-      mobileSidebarOpen = false
-      if (restoreFocus) toggle?.focus({ preventScroll: true })
+      if (restoreFocus) {
+        const destination = toggle && !btf.isHidden(toggle) ? toggle : document.querySelector('#blog-info a')
+        destination?.focus({ preventScroll: true })
+      }
     }
   }
 
@@ -786,11 +801,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const handleClickOfSubMenu = e => {
       const target = e.target.closest('.site-page.group')
       if (!target) return
-      target.classList.toggle('hide')
+      const collapsed = target.classList.toggle('hide')
+      target.setAttribute('aria-expanded', String(!collapsed))
+      target.nextElementSibling.inert = collapsed
     }
 
     const menusItems = document.querySelector('#sidebar-menus .menus_items')
-    menusItems && menusItems.addEventListener('click', handleClickOfSubMenu)
+    menusItems?.addEventListener('click', handleClickOfSubMenu)
+    menusItems?.addEventListener('keydown', event => {
+      if (!event.target.matches('.site-page.group') || !['Enter', ' '].includes(event.key)) return
+      event.preventDefault()
+      if (!event.repeat) event.target.click()
+    })
   }
 
   /**
@@ -799,9 +821,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const openMobileMenu = () => {
     const toggleMenu = mobileMenuButton()
     if (!toggleMenu) return
-    btf.addEventListenerPjax(toggleMenu, 'click', event => {
+    btf.addEventListenerPjax(toggleMenu, 'click', () => {
       if (mobileSidebarOpen) sidebarFn.close(true)
-      else sidebarFn.open(event)
+      else sidebarFn.open()
     })
   }
 
@@ -977,15 +999,30 @@ document.addEventListener('DOMContentLoaded', () => {
   const unRefreshFn = () => {
     window.addEventListener('resize', () => {
       adjustMenu(false)
-      if (mobileSidebarOpen && btf.isHidden(mobileMenuButton())) sidebarFn.close()
+      if (mobileSidebarOpen && btf.isHidden(mobileMenuButton())) sidebarFn.close(true)
     })
 
     menuMask?.addEventListener('click', () => sidebarFn.close(true))
+    sidebar?.querySelector('.drawer-close')?.addEventListener('click', () => sidebarFn.close(true))
     document.addEventListener('pjax:send', () => sidebarFn.close())
+    document.addEventListener('focusin', event => {
+      if (mobileSidebarOpen && !sidebar.contains(event.target)) menuControls()[0]?.focus()
+    })
     document.addEventListener('keydown', event => {
-      if (!mobileSidebarOpen || event.key !== 'Escape') return
-      event.preventDefault()
-      sidebarFn.close(true)
+      if (!mobileSidebarOpen || event.isComposing) return
+      if (event.key === 'Escape') {
+        event.preventDefault()
+        sidebarFn.close(true)
+      } else if (event.key === 'Tab') {
+        const controls = menuControls()
+        const first = controls[0]
+        const last = controls[controls.length - 1]
+        if (!sidebar.contains(event.target) || event.target === (event.shiftKey ? first : last)) {
+          event.preventDefault()
+          const next = event.shiftKey ? last : first
+          next?.focus()
+        }
+      }
     })
 
     clickFnOfSubMenu()

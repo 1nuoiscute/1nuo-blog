@@ -23,6 +23,21 @@
     &.open
       transform: translate3d(-100%, 0, 0)
 
+    .drawer-close
+      position: absolute
+      top: 8px
+      right: 8px
+      width: 40px
+      height: 40px
+      opacity: 0
+      pointer-events: none
+      font-size: 24px
+      color: var(--font-color)
+
+      &:focus-visible
+        opacity: 1
+        pointer-events: auto
+
     & > .avatar-img
       margin: 20px auto
 
@@ -73,6 +88,7 @@
               transform: rotate(90deg)
 
             & + .menus_item_child
+              visibility: hidden
               overflow: hidden
               max-height: 0
               opacity: 0

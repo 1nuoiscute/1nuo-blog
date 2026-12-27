@@ -27,13 +27,12 @@ hexo.extend.helper.register('aside_archives', function (options = {}) {
     const month = date.month() + 1
     const key = type === 'yearly' ? year : `${year}-${month}`
 
-    if (archives.has(key)) {
-      archives.get(key).count++
-    } else {
+    // Keep shortcut months based on regular posts, count all entries at the destination.
+    if (!archives.has(key)) {
       archives.set(key, {
         year,
         month,
-        count: 1,
+        count: this.getArchiveLength({ year, month: type === 'monthly' ? month : undefined }),
         date // Store date object for later formatting
       })
     }

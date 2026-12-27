@@ -1,9 +1,18 @@
-hexo.extend.helper.register('getArchiveLength', function () {
+// Match the archive allowlist used by hexo-hide-posts in this site.
+hexo.extend.helper.register('archivePosts', function () {
+  const policy = hexo.config.hide_posts
+  if (policy?.enable && policy.allowlist_generators?.includes('archive')) {
+    return this.site.all_posts || this.site.posts
+  }
+  return this.site.posts
+})
+
+hexo.extend.helper.register('getArchiveLength', function (period = this.page) {
   const archiveGenerator = hexo.config.archive_generator
-  const posts = this.site.posts
+  const posts = this.archivePosts()
 
   const { yearly, monthly, daily } = archiveGenerator
-  const { year, month, day } = this.page
+  const { year, month, day } = period
 
   // Archives Page
   if (!year) return posts.length
