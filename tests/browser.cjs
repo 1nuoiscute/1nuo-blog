@@ -363,7 +363,7 @@ async function checkCompactDrawer(context, errors) {
       await page.setViewportSize({ width, height:780 });
       await page.goto(base + '/');
       await page.locator('#nav.show').waitFor();
-      const toggle = page.getByRole('button', { name:'导航菜单' });
+      const toggle = page.getByRole('button', { name:'导航菜单', exact:true });
       const drawer = page.locator('#sidebar-menus');
       const archive = drawer.locator('a[href="/archives/"]');
       const mask = page.locator('#menu-mask');
